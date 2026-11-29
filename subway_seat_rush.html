@@ -1,0 +1,4699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>지하철 자리 쟁탈전 (SUBWAY SEAT RUSH) - 10종 빌런 대확장 에디션</title>
+
+  <style>
+    /* =========================================================================
+       16-BIT PIXEL ARCADE THEME & RESPONSIVE LAYOUT
+       ========================================================================= */
+    :root {
+      --bg-deep: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #162033;
+      --border-pixel: #334155;
+      --metro-green: #00a84d;
+      --metro-green-hi: #22c55e;
+      --amber: #f59e0b;
+      --amber-hi: #fcd34d;
+      --crimson: #ef4444;
+      --sky: #38bdf8;
+      --pink-priority: #f472b6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, button {
+      font-family: inherit;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(0, 168, 77, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(56, 189, 248, 0.12), transparent 44%),
+        var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-arcade {
+      font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+      letter-spacing: 0.03em;
+    }
+
+    .txt-emerald { color: #34d399; }
+    .txt-amber { color: #fbbf24; }
+    .txt-sky { color: #38bdf8; }
+    .txt-crimson { color: #f87171; }
+    .txt-pink { color: #f472b6; }
+    .txt-muted { color: var(--text-muted); }
+
+    .hidden { display: none !important; }
+
+    /* Main Centered Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 10px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Profile Top Bar */
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: linear-gradient(180deg, #162033, #0f172a);
+      border: 2px solid #2b3a55;
+      border-radius: 12px;
+      padding: 7px 10px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .avatar-thumb-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #0b1220;
+      border: 2px solid var(--metro-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-thumb-box canvas,
+    .mini-avatar-badge canvas,
+    .codex-sprite-box canvas,
+    #avatarPreviewCanvas,
+    #gameCanvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .avatar-thumb-box canvas {
+      width: 32px;
+      height: 32px;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .profile-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .rank-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fbbf24;
+    }
+
+    .server-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid #475569;
+      background: #162033;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .server-pill.online {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .server-pill.offline {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Metro LED Marquee Header */
+    .led-header {
+      background: #06090f;
+      border: 2px solid #2b3a55;
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .line-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--metro-green);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(0, 168, 77, 0.6);
+    }
+
+    .led-track {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      height: 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .led-marquee {
+      display: inline-block;
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 800;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+      padding-left: 100%;
+      animation: marqueeScroll 15s linear infinite;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* HUD Strip */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .hud-box {
+      background: linear-gradient(180deg, #162033, #0f172a);
+      border: 2px solid #293852;
+      border-radius: 10px;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .hud-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .hud-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #0b1220;
+      border: 1px solid #334155;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.08s linear, background-color 0.12s ease;
+    }
+
+    /* Canvas Stage Container */
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 320 / 216;
+      background: #05080f;
+      border: 3px solid #334155;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle CRT Scanline Sheen */
+    .crt-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.45;
+    }
+
+    /* Floating In-Canvas Toast */
+    .stage-toast {
+      pointer-events: none;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #f59e0b;
+      color: #fef3c7;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .stage-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(2px);
+    }
+
+    /* Stage Overlays (Title, Clear, Pause, Game Over) */
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(6, 10, 19, 0.84);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .pixel-card {
+      width: min(94%, 490px);
+      background: linear-gradient(180deg, #162238, #0e1627);
+      border: 2px solid #475569;
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.55), 0 16px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .pixel-card h1, .pixel-card h2 {
+      margin: 4px 0 8px;
+      line-height: 1.2;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .info-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #0b1220;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+    }
+
+    /* Retro Buttons */
+    .retro-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      border: 2px solid #16a34a;
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 #14532d;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .retro-btn:hover { filter: brightness(1.08); }
+    .retro-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #14532d; }
+    .retro-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .retro-btn-secondary {
+      border-color: #475569;
+      background: linear-gradient(180deg, #334155, #1e293b);
+      color: #f1f5f9;
+      box-shadow: 0 3px 0 #0f172a;
+      font-size: 11.5px;
+      padding: 6px 10px;
+    }
+
+    .retro-btn-amber {
+      border-color: #d97706;
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #78350f;
+      font-size: 12px;
+      padding: 8px 13px;
+    }
+
+    .retro-btn-danger {
+      border-color: #dc2626;
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #7f1d1d;
+      font-size: 11.5px;
+      padding: 6px 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Settlement Table */
+    .score-breakdown {
+      background: #0b1220;
+      border: 1px solid #2b3a55;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      text-align: left;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .score-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-line.total {
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px dashed #334155;
+      font-weight: 900;
+      font-size: 14px;
+      color: #fbbf24;
+    }
+
+    /* Controls Bar & Mobile Touch Pad */
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #0f172a;
+      border: 2px solid #293852;
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .key-hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      align-items: center;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Touch Controls for Mobile / Tablet */
+    .touch-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0f172a;
+      border: 2px solid #293852;
+      border-radius: 14px;
+      padding: 10px 16px;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 4px;
+    }
+
+    .dpad-btn {
+      border: 2px solid #475569;
+      background: linear-gradient(180deg, #334155, #1e293b);
+      color: #ffffff;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .dpad-btn:active, .dpad-btn.active {
+      background: #22c55e;
+      border-color: #86efac;
+      transform: scale(0.95);
+    }
+
+    .touch-dash-btn {
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      border: 3px solid #f59e0b;
+      background: radial-gradient(circle at 35% 30%, #fbbf24, #b45309);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #78350f;
+      touch-action: none;
+    }
+
+    .touch-dash-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #78350f;
+    }
+
+    /* Full-Viewport Modals (Auth, Avatar, Ranking, Villain Codex) */
+    .full-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 8, 16, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2b3a55;
+    }
+
+    /* Auth Ticket Card */
+    .transit-card {
+      width: min(96vw, 440px);
+      background: linear-gradient(180deg, #152238, #0e1626);
+      border: 3px solid var(--metro-green);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.72);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .auth-tab {
+      padding: 8px;
+      border-radius: 9px;
+      border: 2px solid #334155;
+      background: #0b1220;
+      color: #94a3b8;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      border-color: var(--metro-green-hi);
+      background: rgba(0, 168, 77, 0.18);
+      color: #ffffff;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 9px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pixel-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 2px solid #334155;
+      background: #09101d;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .pixel-input:focus {
+      border-color: var(--metro-green-hi);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin: 6px 0 12px;
+      cursor: pointer;
+    }
+
+    .auth-msg {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .auth-msg.error { color: #f87171; }
+    .auth-msg.ok { color: #34d399; }
+
+    .transit-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ticket-barcode {
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    /* Avatar Studio */
+    .avatar-studio-grid {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .avatar-preview-pane {
+      background: #0b1220;
+      border: 2px solid #2b3a55;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #avatarPreviewCanvas {
+      width: 136px;
+      height: 152px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 65%, #1e293b, #0b1220);
+      border: 2px solid #334155;
+    }
+
+    .pose-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      width: 100%;
+    }
+
+    .pose-btn {
+      padding: 5px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: #162033;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pose-btn.active {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.22);
+      color: #ffffff;
+    }
+
+    .avatar-options-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .opt-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .opt-chip {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #334155;
+      background: #0b1220;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-chip.active {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.2);
+      color: #ffffff;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid #334155;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #22c55e;
+      transform: scale(1.08);
+    }
+
+    /* Ranking Modal */
+    .ranking-server-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #0b1220;
+      border: 1px solid #2d3f5a;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 340px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .ranking-row {
+      display: grid;
+      grid-template-columns: 36px 34px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: #0b1220;
+      border: 1px solid #293852;
+    }
+
+    .ranking-row.is-me {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .rank-num {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #94a3b8;
+    }
+
+    .rank-num.top1 { font-size: 18px; color: #fbbf24; }
+    .rank-num.top2 { font-size: 17px; color: #e2e8f0; }
+    .rank-num.top3 { font-size: 16px; color: #f59e0b; }
+
+    .mini-avatar-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #162033;
+      border: 1px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-avatar-badge canvas {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Villain Codex Grid */
+    .codex-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 62vh;
+      overflow-y: auto;
+      text-align: left;
+      margin-bottom: 12px;
+      padding-right: 4px;
+    }
+
+    .codex-item {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 9px;
+      padding: 9px;
+      border-radius: 10px;
+      background: #0b1220;
+      border: 1.5px solid #2b3a55;
+      align-items: start;
+    }
+
+    .codex-item.is-new {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), #0b1220);
+    }
+
+    .codex-sprite-box {
+      width: 50px;
+      height: 54px;
+      border-radius: 8px;
+      background: #162033;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .codex-sprite-box canvas {
+      width: 44px;
+      height: 48px;
+    }
+
+    .new-badge {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #f59e0b;
+      color: #111827;
+      font-size: 9px;
+      font-weight: 900;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #38bdf8;
+      font-size: 9.5px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 720px) {
+      .hud-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .avatar-studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .codex-grid {
+        grid-template-columns: 1fr;
+      }
+      .touch-controls {
+        display: flex;
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .touch-controls {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         TOP PROFILE BAR (Account, Avatar, Online Status, Quick Actions)
+         ====================================================================== -->
+    <header class="profile-bar">
+      <div class="profile-identity">
+        <div class="avatar-thumb-box" title="내 도트 아바타">
+          <canvas id="hudAvatarCanvas" width="24" height="24"></canvas>
+        </div>
+        <div class="profile-meta">
+          <div class="profile-name-row">
+            <span id="hudUserId">게스트 승객</span>
+            <span id="hudUserGrade" class="rank-chip font-arcade">-</span>
+            <span id="serverStatusPill" class="server-pill">⏳ 연결 중</span>
+          </div>
+          <div id="hudUserStats" class="profile-sub">최고 0점 · 최고 ST.1</div>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button id="btnProfileAvatar" type="button" class="retro-btn retro-btn-secondary">🎨 아바타</button>
+        <button id="btnProfileRanking" type="button" class="retro-btn retro-btn-secondary">🏆 랭킹</button>
+        <button id="btnProfileCodex" type="button" class="retro-btn retro-btn-amber" style="padding:6px 10px; font-size:11.5px;">📖 빌런 도감 (10)</button>
+        <button id="btnSwitchAccount" type="button" class="retro-btn retro-btn-secondary">🔄 계정전환</button>
+        <button id="btnLogout" type="button" class="retro-btn retro-btn-danger">🚪 로그아웃</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         SEOUL METRO LINE 2 LED MARQUEE
+         ====================================================================== -->
+    <div class="led-header" aria-live="polite">
+      <span class="line-badge">2</span>
+      <div class="led-track">
+        <div id="ledMarqueeText" class="led-marquee">
+          이번 역은 강남, 강남역입니다. 내리실 문은 양쪽입니다 · 신규 빌런 4종(우산·아아·봉껴안기·확성기) 출현 주의!
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         GAME HUD STRIP (Stage/Crowd, Score/Combo, Timer, Dash, Stress Risk)
+         ====================================================================== -->
+    <section class="hud-grid">
+      <div class="hud-box">
+        <div class="hud-label">
+          <span>역 · 혼잡도</span>
+          <span id="hudCrowd" class="txt-emerald">여유</span>
+        </div>
+        <div id="hudStage" class="hud-val font-arcade">ST.1 강남</div>
+      </div>
+
+      <div class="hud-box">
+        <div class="hud-label">
+          <span>점수</span>
+          <span id="hudCombo" class="txt-amber font-arcade">x1.0</span>
+        </div>
+        <div id="hudScore" class="hud-val font-arcade">0</div>
+      </div>
+
+      <div class="hud-box">
+        <div class="hud-label">
+          <span>상태</span>
+          <span id="hudPhaseBadge" class="txt-sky">대기</span>
+        </div>
+        <div id="hudTimer" class="hud-val font-arcade">0.0s</div>
+      </div>
+
+      <div class="hud-box">
+        <div class="hud-label">
+          <span>대시 (SPACE)</span>
+          <span id="hudDashText" class="txt-emerald font-arcade">READY</span>
+        </div>
+        <div class="meter-track">
+          <div id="hudDashFill" class="meter-fill" style="width:100%; background:#22c55e;"></div>
+        </div>
+      </div>
+
+      <div class="hud-box">
+        <div class="hud-label">
+          <span>눈치 위험</span>
+          <span id="hudRiskText" class="txt-emerald font-arcade">0%</span>
+        </div>
+        <div class="meter-track">
+          <div id="hudRiskFill" class="meter-fill" style="width:0%; background:#22c55e;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MAIN 16-BIT PIXEL CANVAS STAGE & IN-STAGE OVERLAYS
+         ====================================================================== -->
+    <main class="stage-frame">
+      <canvas id="gameCanvas" width="320" height="216"></canvas>
+      <div class="crt-overlay"></div>
+      <div id="stageToast" class="stage-toast">알림</div>
+
+      <!-- TITLE OVERLAY -->
+      <div id="titleOverlay" class="stage-overlay">
+        <div class="pixel-card">
+          <div class="font-arcade txt-emerald" style="font-size:11px; font-weight:900;">SEOUL METRO LINE 2 · 16-BIT ARCADE</div>
+          <h1 style="font-size:22px; color:#ffffff;">🚇 지하철 자리 쟁탈전</h1>
+          <p style="margin:0; font-size:12px; color:#cbd5e1; line-height:1.45;">
+            하차 징후를 눈치채고 <strong class="txt-amber">10종 지하철 빌런</strong>과 라이벌을 뚫고 빈 일반석에 착석하세요!<br/>
+            승객 앞에 너무 가까이 서 있으면 <strong class="txt-crimson">위험 게이지</strong>가 폭발합니다!
+          </p>
+          <div class="pill-row">
+            <span class="info-pill">🏆 최고 <strong id="titleBestScore" class="txt-amber font-arcade">0</strong>점</span>
+            <span class="info-pill">😈 빌런 <strong class="txt-pink">10종</strong> 등장</span>
+            <span class="info-pill">🩷 분홍 배려석 착석 금지</span>
+          </div>
+          <div class="btn-row">
+            <button id="btnStart" type="button" class="retro-btn">▶ 게임 시작 (SPACE)</button>
+            <button id="btnRankTitle" type="button" class="retro-btn retro-btn-secondary" style="padding:9px 13px; font-size:12px;">🏆 온라인 랭킹</button>
+            <button id="btnCodexTitle" type="button" class="retro-btn retro-btn-amber" style="font-size:12px;">📖 빌런 도감 (NEW 4종)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE CLEAR SETTLEMENT OVERLAY -->
+      <div id="clearOverlay" class="stage-overlay hidden">
+        <div class="pixel-card">
+          <div class="font-arcade txt-emerald" style="font-size:11px; font-weight:900;">SEAT SECURED!</div>
+          <h2 id="clearTitle" style="font-size:19px; color:#ffffff;">강남역 착석 성공!</h2>
+          <div id="clearBreakdown" class="score-breakdown"></div>
+          <div class="btn-row">
+            <button id="btnNextStage" type="button" class="retro-btn">다음 역 출발 ▶ (SPACE)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="pauseOverlay" class="stage-overlay hidden">
+        <div class="pixel-card" style="max-width:340px;">
+          <div class="font-arcade txt-amber" style="font-size:11px;">PAUSED</div>
+          <h2 style="font-size:20px; color:#ffffff;">일시정지</h2>
+          <p style="font-size:12px; color:#94a3b8; margin:0 0 10px;">잠시 숨을 고르고 다음 정차역을 준비하세요.</p>
+          <div class="btn-row">
+            <button id="btnResume" type="button" class="retro-btn">▶ 계속하기 (P)</button>
+            <button id="btnRestartFromPause" type="button" class="retro-btn retro-btn-secondary">↻ 처음부터</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER OVERLAY -->
+      <div id="gameOverOverlay" class="stage-overlay hidden">
+        <div class="pixel-card">
+          <div class="font-arcade txt-crimson" style="font-size:11px; font-weight:900;">DOORS CLOSED · STANDING ALL THE WAY</div>
+          <h2 id="gameOverReason" style="font-size:19px; color:#ffffff;">출입문이 닫혔습니다... 서서 가세요!</h2>
+          <div class="pill-row">
+            <span class="info-pill">최종 등급 <strong id="goGrade" class="txt-amber font-arcade" style="font-size:14px;">B</strong></span>
+            <span class="info-pill">도달 <strong id="goStage" class="txt-emerald font-arcade">ST.1</strong></span>
+            <span class="info-pill">총점 <strong id="goScore" class="txt-sky font-arcade">0</strong>점</span>
+          </div>
+          <div id="goNewRecord" class="txt-amber font-arcade hidden" style="font-size:12px; font-weight:900; margin-bottom:6px;">
+            ★ NEW HIGH SCORE! 최고 기록 경신 ★
+          </div>
+          <div class="btn-row">
+            <button id="btnRetry" type="button" class="retro-btn">↻ 다시 도전 (SPACE)</button>
+            <button id="btnRankGameOver" type="button" class="retro-btn retro-btn-secondary" style="padding:9px 13px;">🏆 랭킹 보기</button>
+            <button id="btnCodexGameOver" type="button" class="retro-btn retro-btn-amber">📖 빌런 도감</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ======================================================================
+         BOTTOM CONTROLS BAR & MOBILE TOUCH PAD
+         ====================================================================== -->
+    <section class="control-bar">
+      <div class="key-hints">
+        <span><span class="kbd">WASD</span> / <span class="kbd">방향키</span> 이동</span>
+        <span><span class="kbd">SPACE</span> / <span class="kbd">SHIFT</span> 대시</span>
+        <span><span class="kbd">P</span> 일시정지</span>
+        <span><span class="kbd">M</span> 음소거</span>
+      </div>
+      <div class="bar-actions">
+        <button id="btnPause" type="button" class="retro-btn retro-btn-secondary">⏸ 일시정지</button>
+        <button id="btnMute" type="button" class="retro-btn retro-btn-secondary">🔊 소리 ON</button>
+      </div>
+    </section>
+
+    <section class="touch-controls" aria-label="모바일 터치 컨트롤">
+      <div class="dpad-grid">
+        <div></div>
+        <button class="dpad-btn" data-dir="up" type="button" aria-label="위">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="left" type="button" aria-label="왼쪽">◀</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="right" type="button" aria-label="오른쪽">▶</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="down" type="button" aria-label="아래">▼</button>
+        <div></div>
+      </div>
+      <button id="btnTouchDash" class="touch-dash-btn" type="button">⚡ DASH</button>
+    </section>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: LOGIN & SIGNUP (Seoul Metro Transit Card Style)
+       ======================================================================== -->
+  <div id="authOverlay" class="full-modal hidden" role="dialog" aria-modal="true" aria-label="승차권 로그인">
+    <div class="transit-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="text-align:left;">
+          <div class="font-arcade txt-emerald" style="font-size:10px; font-weight:900;">SEOUL METRO PASS · LINE 2</div>
+          <h2 style="margin:2px 0 0; font-size:18px; color:#ffffff;">🎫 지하철 승차권 입장</h2>
+        </div>
+        <span class="line-badge">2</span>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLogin" type="button" class="auth-tab active">로그인</button>
+        <button id="tabSignup" type="button" class="auth-tab">계정 생성</button>
+      </div>
+
+      <div id="authMsg" class="auth-msg"></div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="loginId"><span>아이디</span><span class="txt-muted">2~12자</span></label>
+          <input id="loginId" class="pixel-input" type="text" maxlength="12" placeholder="승차권 아이디 입력" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPw"><span>비밀번호</span></label>
+          <input id="loginPw" class="pixel-input" type="password" maxlength="32" placeholder="비밀번호 입력" required />
+        </div>
+        <label class="checkbox-row">
+          <input id="chkAutoLogin" type="checkbox" checked />
+          <span>이 기기에서 자동 로그인 유지</span>
+        </label>
+        <button id="btnLoginSubmit" type="submit" class="retro-btn" style="width:100%; padding:10px;">
+          🚇 승차권 태그하고 입장 (로그인)
+        </button>
+      </form>
+
+      <form id="signupForm" class="hidden" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="signupId"><span>아이디</span><span class="txt-muted">2~12자 · 공백/기호 제외</span></label>
+          <div class="input-row">
+            <input id="signupId" class="pixel-input" type="text" maxlength="12" placeholder="사용할 아이디 입력" required />
+            <button id="btnCheckDup" type="button" class="retro-btn retro-btn-secondary" style="white-space:nowrap; padding:0 11px;">중복 확인</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupPw"><span>비밀번호</span><span class="txt-muted">4자 이상</span></label>
+          <input id="signupPw" class="pixel-input" type="password" maxlength="32" placeholder="4자 이상 비밀번호" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupPw2"><span>비밀번호 확인</span></label>
+          <input id="signupPw2" class="pixel-input" type="password" maxlength="32" placeholder="비밀번호 다시 입력" required />
+        </div>
+        <button id="btnSignupSubmit" type="submit" class="retro-btn retro-btn-amber" style="width:100%; padding:10px; margin-top:4px;">
+          🎫 계정 생성 &amp; 아바타 꾸미기 →
+        </button>
+      </form>
+
+      <div class="transit-footer">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="btnGuestPlay" type="button" class="retro-btn retro-btn-secondary">👤 게스트 체험</button>
+          <button id="btnAuthRanking" type="button" class="retro-btn retro-btn-secondary">🏆 온라인 랭킹</button>
+        </div>
+        <span class="ticket-barcode font-arcade">NO. 2026-METRO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: 16-BIT PIXEL AVATAR STUDIO
+       ======================================================================== -->
+  <div id="avatarOverlay" class="full-modal hidden" role="dialog" aria-modal="true" aria-label="도트 아바타 꾸미기">
+    <div class="pixel-card" style="width:min(96vw, 660px);">
+      <div class="modal-head">
+        <div>
+          <div class="font-arcade txt-emerald" style="font-size:10px;">16-BIT PIXEL AVATAR STUDIO</div>
+          <h2 style="margin:2px 0 0; font-size:18px; color:#ffffff;">🎨 나만의 지하철 승객 아바타</h2>
+        </div>
+        <button id="btnCloseAvatar" type="button" class="retro-btn retro-btn-secondary">✕ 닫기</button>
+      </div>
+
+      <div class="avatar-studio-grid">
+        <div class="avatar-preview-pane">
+          <canvas id="avatarPreviewCanvas" width="36" height="40"></canvas>
+          <div class="pose-row">
+            <button class="pose-btn active" data-pose="idle" type="button">대기</button>
+            <button class="pose-btn" data-pose="walk" type="button">걷기</button>
+            <button class="pose-btn" data-pose="dash" type="button">대시</button>
+            <button class="pose-btn" data-pose="sit" type="button">착석</button>
+          </div>
+          <button id="btnRandomAvatar" type="button" class="retro-btn retro-btn-amber" style="width:100%; padding:7px;">🎲 랜덤 꾸미기</button>
+          <button id="btnSaveAvatar" type="button" class="retro-btn" style="width:100%; padding:8px;">✔ 저장하고 출발</button>
+        </div>
+
+        <div id="avatarOptionsPane" class="avatar-options-pane"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: REAL-TIME ONLINE RANKING LEADERBOARD
+       ======================================================================== -->
+  <div id="rankingOverlay" class="full-modal hidden" role="dialog" aria-modal="true" aria-label="실시간 온라인 랭킹">
+    <div class="pixel-card" style="width:min(96vw, 560px);">
+      <div class="modal-head">
+        <div>
+          <div class="font-arcade txt-amber" style="font-size:10px;">GLOBAL LIVE LEADERBOARD</div>
+          <h2 style="margin:2px 0 0; font-size:18px; color:#ffffff;">🏆 2호선 실시간 온라인 랭킹</h2>
+        </div>
+        <button id="btnCloseRanking" type="button" class="retro-btn retro-btn-secondary">✕ 닫기</button>
+      </div>
+
+      <div class="ranking-server-banner">
+        <span id="rankingModeText">⏳ 온라인 서버 상태를 확인하는 중...</span>
+        <span id="rankingCountText" class="font-arcade txt-emerald">0명 참여</span>
+      </div>
+
+      <div id="rankingList" class="ranking-list"></div>
+
+      <button id="btnCloseRankingBottom" type="button" class="retro-btn" style="padding:7px 20px; font-size:12px;">닫기</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: 10-VILLAIN CODEX (지하철 빌런 도감 10종)
+       ======================================================================== -->
+  <div id="codexOverlay" class="full-modal hidden" role="dialog" aria-modal="true" aria-label="지하철 빌런 도감">
+    <div class="pixel-card" style="width:min(96vw, 720px);">
+      <div class="modal-head">
+        <div>
+          <div class="font-arcade txt-pink" style="font-size:10px;">SEOUL SUBWAY VILLAIN ARCHIVE · 10 TYPES</div>
+          <h2 style="margin:2px 0 0; font-size:18px; color:#ffffff;">📖 지하철 빌런 도감 (신규 4종 추가!)</h2>
+        </div>
+        <button id="btnCloseCodex" type="button" class="retro-btn retro-btn-secondary">✕ 닫기</button>
+      </div>
+
+      <div id="codexGrid" class="codex-grid"></div>
+
+      <button id="btnCloseCodexBottom" type="button" class="retro-btn" style="padding:7px 22px; font-size:12px;">확인</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * ============================================================================
+     * 지하철 자리 쟁탈전 (SUBWAY SEAT RUSH) - 10종 빌런 대확장 에디션
+     * 16-Bit Pixel Art HTML5 Canvas Game (Logical Resolution: 320 x 216)
+     * ----------------------------------------------------------------------------
+     * [GitHub Pages 배포용 Firebase 클라우드 서버 연결 완료]
+     * ============================================================================
+     */
+    const GITHUB_PAGES_SERVER_CONFIG = {
+      apiKey: "AIzaSyBPushCqgYfsA0OGDk3i8DR0iUuI6KKb1Q",
+      authDomain: "subway-seat-rush.firebaseapp.com",
+      projectId: "subway-seat-rush",
+      storageBucket: "subway-seat-rush.firebasestorage.app",
+      messagingSenderId: "768210495179",
+      appId: "1:768210495179:web:a6aa0590493334bb511d4e"
+    };
+
+    (function () {
+      'use strict';
+
+      // --------------------------------------------------------------------------
+      // 1. CONSTANTS, STATIONS, DIFFICULTY & 10-VILLAIN CATALOG
+      // --------------------------------------------------------------------------
+      const LOGICAL_W = 320;
+      const LOGICAL_H = 216;
+      const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'subway-seat-rush-gh';
+      const PUBLIC_ACCOUNTS_COL = 'subway_accounts';
+
+      const SEAT_XS = [75, 103, 131, 159, 187, 215, 243];
+      const TOP_SEAT_Y = 40;
+      const BOT_SEAT_Y = 176;
+      const FLOOR_MIN_X = 16;
+      const FLOOR_MAX_X = 304;
+      const FLOOR_MIN_Y = 56;
+      const FLOOR_MAX_Y = 160;
+
+      const GAME_STATE = {
+        TITLE: 'TITLE',
+        APPROACHING: 'APPROACHING',
+        NOTICE: 'NOTICE',
+        RUSH: 'RUSH',
+        CLEAR: 'CLEAR',
+        GAME_OVER: 'GAME_OVER'
+      };
+
+      const STATIONS = [
+        { name: '강남', transfer: false },
+        { name: '역삼', transfer: false },
+        { name: '선릉', transfer: true },
+        { name: '삼성', transfer: false },
+        { name: '잠실', transfer: false },
+        { name: '신도림', transfer: true },
+        { name: '홍대입구', transfer: false },
+        { name: '신촌', transfer: false },
+        { name: '사당', transfer: true },
+        { name: '을지로입구', transfer: false },
+        { name: '교대', transfer: false },
+        { name: '왕십리', transfer: true }
+      ];
+
+      // 10 Iconic Subway Villains (6 Original + 4 Brand-New Villains)
+      const VILLAIN_CATALOG = [
+        {
+          id: 'manspreader',
+          name: '쩍벌남',
+          minStage: 1,
+          tier: '위험도 ★★☆',
+          isNew: false,
+          desc: '다리를 양옆으로 쩍 벌려 인접 빈자리의 착석 영역을 좁힙니다. 옆에서 비집고 들어가면 튕겨납니다.',
+          tip: '옆면 대신 정면 중앙으로 정확히 진입해 앉으세요!'
+        },
+        {
+          id: 'polehugger',
+          name: '봉 껴안기 빌런',
+          minStage: 1,
+          tier: '위험도 ★★☆',
+          isNew: true,
+          desc: '객실 중앙 기둥을 온몸으로 껴안고 빙글빙글 기대어 넓은 원형 접근 금지 구역을 만듭니다.',
+          tip: '중앙 기둥 주변 회전 반경을 크게 돌아 우회하거나 대시로 빠져나가세요!'
+        },
+        {
+          id: 'doorblocker',
+          name: '문앞 길막 폰좀비',
+          minStage: 1,
+          tier: '위험도 ★★☆',
+          isNew: false,
+          desc: '출입문 앞 핵심 길목에 박혀 스마트폰만 보며 꿈쩍도 하지 않습니다.',
+          tip: '밀리지 않으므로 일찍 안쪽 통로로 경로를 트세요.'
+        },
+        {
+          id: 'backpacker',
+          name: '대왕 백팩 빌런',
+          minStage: 1,
+          tier: '위험도 ★★★',
+          isNew: false,
+          desc: '거대한 가방을 메고 통로에서 불쑥 방향을 돌립니다. 가방에 맞으면 넉백 + 기절(-80점).',
+          tip: '가방 반대편 빈 공간으로 통과하거나 회전 직후 대시!'
+        },
+        {
+          id: 'speakerphone',
+          name: '스피커폰 소음 빌런',
+          minStage: 2,
+          tier: '위험도 ★★★',
+          isNew: false,
+          desc: '주기적으로 원형 소음 파동((♪))을 방출합니다. 파동에 닿으면 1.2초 감속 + 흔들림(-50점).',
+          tip: '소음 파동이 꺼지는 짧은 틈을 타 통과하세요.'
+        },
+        {
+          id: 'umbrella',
+          name: '젖은 우산 휘두르기 빌런',
+          minStage: 2,
+          tier: '위험도 ★★★',
+          isNew: true,
+          desc: '장우산을 휘두르며 통로 바닥에 미끄러운 물웅덩이를 뿌립니다. 밟으면 미끄러짐(-40점), 우산 타격 시 넉백(-70점).',
+          tip: '파란 물웅덩이를 피해 이동하고, 우산을 치켜들 때 거리를 벌리세요!'
+        },
+        {
+          id: 'coffee',
+          name: '아이스 아메리카노 빌런',
+          minStage: 2,
+          tier: '위험도 ★★★',
+          isNew: true,
+          desc: '넘칠 듯한 아아(☕)를 들고 급하게 활보하며 바닥에 커피를 흘립니다. 부딪히면 0.9초 미끄러짐 + 넉백(-90점).',
+          tip: '갈색 커피 자국과 정면 충돌을 피하고 뒤쪽으로 스쳐 지나가세요!'
+        },
+        {
+          id: 'snatcher',
+          name: '순간이동급 새치기 빌런',
+          minStage: 2,
+          tier: '위험도 ★★★★',
+          isNew: false,
+          desc: '번개 오라(⚡)를 띄우고 대기하다 빈 일반석이 나면 초고속 직선 대시로 자리를 낚아챕니다.',
+          tip: '눈치 단계에서 미리 적정 거리를 잡아 두고 문 열리자마자 SPACE 대시!'
+        },
+        {
+          id: 'peddler',
+          name: '지하철 잡상인',
+          minStage: 3,
+          tier: '위험도 ★★★★',
+          isNew: false,
+          desc: '빨간 경고 화살표 후 구르마 카트를 끌고 중앙 통로를 고속 돌진합니다. 충돌 시 강한 넉백 + 기절(-100점).',
+          tip: '붉은 경고 트랙이 뜨면 즉시 위나 아래 좌석 쪽으로 피신!'
+        },
+        {
+          id: 'preacher',
+          name: '확성기 연설 빌런',
+          minStage: 4,
+          tier: '위험도 ★★★★',
+          isNew: true,
+          desc: '확성기로 전방 부채꼴 음파를 발사해 플레이어를 강하게 밀어내고 잠시 방향 감각을 혼란시킵니다(-80점).',
+          tip: '정면 부채꼴 사각지대인 등 뒤쪽으로 우회하면 안전합니다!'
+        }
+      ];
+
+      // Avatar Studio Catalog
+      const AVATAR_OPTIONS = {
+        body: [
+          { id: 'slim', label: '기본/슬림' },
+          { id: 'broad', label: '와이드/어깨' }
+        ],
+        skin: ['#ffe0bd', '#f4c79d', '#e4ad7d', '#c68652', '#8d5524'],
+        hairStyle: [
+          { id: 'short', label: '댄디 숏' },
+          { id: 'bob', label: '단발' },
+          { id: 'long', label: '긴 생머리' },
+          { id: 'spiky', label: '스파이키' },
+          { id: 'ponytail', label: '포니테일' },
+          { id: 'curly', label: '파마/펌' },
+          { id: 'parted', label: '가르마' },
+          { id: 'buzz', label: '반삭' }
+        ],
+        hairColor: ['#1e1b18', '#4a3222', '#8b5a2b', '#d97706', '#facc15', '#dc2626', '#ec4899', '#2563eb', '#7c3aed', '#e2e8f0'],
+        outfit: [
+          { id: 'hoodie', label: '후드티' },
+          { id: 'suit', label: '정장/넥타이' },
+          { id: 'cardigan', label: '가디건' },
+          { id: 'jacket', label: '바람막이' },
+          { id: 'sweater', label: '니트' },
+          { id: 'tshirt', label: '반팔티' }
+        ],
+        topColor: ['#22c55e', '#3b82f6', '#ef4444', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f8fafc', '#1e293b'],
+        bottomColor: ['#1e293b', '#1d4ed8', '#334155', '#78350f', '#0f766e', '#4c1d95', '#475569', '#09090b'],
+        accessory: [
+          { id: 'none', label: '없음' },
+          { id: 'glasses', label: '안경' },
+          { id: 'sunglasses', label: '선글라스' },
+          { id: 'cap', label: '야구모자' },
+          { id: 'beanie', label: '비니' },
+          { id: 'headset', label: '헤드셋' },
+          { id: 'mask', label: '마스크' }
+        ]
+      };
+
+      function createDefaultAvatar() {
+        return {
+          body: 'slim',
+          skin: '#ffe0bd',
+          hairStyle: 'short',
+          hairColor: '#1e1b18',
+          outfit: 'hoodie',
+          topColor: '#22c55e',
+          bottomColor: '#1e293b',
+          accessory: 'none'
+        };
+      }
+
+      function createRandomAvatar() {
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        return {
+          body: pick(AVATAR_OPTIONS.body).id,
+          skin: pick(AVATAR_OPTIONS.skin),
+          hairStyle: pick(AVATAR_OPTIONS.hairStyle).id,
+          hairColor: pick(AVATAR_OPTIONS.hairColor),
+          outfit: pick(AVATAR_OPTIONS.outfit).id,
+          topColor: pick(AVATAR_OPTIONS.topColor),
+          bottomColor: pick(AVATAR_OPTIONS.bottomColor),
+          accessory: pick(AVATAR_OPTIONS.accessory).id
+        };
+      }
+
+      // Synchronous Pure-JS SHA-256 for Password Hashing (Works on file:// & HTTPS)
+      function sha256Hex(ascii) {
+        const rightRotate = (v, amt) => (v >>> amt) | (v << (32 - amt));
+        const maxWord = Math.pow(2, 32);
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
+        const hash = [];
+        const k = [];
+        let primeCounter = 0;
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+        ascii += '\x80';
+        while ((ascii.length % 64) - 56) ascii += '\x00';
+        for (let i = 0; i < ascii.length; i++) {
+          const j = ascii.charCodeAt(i);
+          words[i >> 2] |= j << (((3 - i) % 4) * 8);
+        }
+        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = asciiBitLength;
+        for (let j = 0; j < words.length; ) {
+          const w = words.slice(j, (j += 16));
+          const oldHash = hash.slice(0);
+          for (let i = 0; i < 64; i++) {
+            const w15 = w[i - 15];
+            const w2 = w[i - 2];
+            const a = hash[0];
+            const e = hash[4];
+            const temp1 =
+              hash[7] +
+              (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+              ((e & hash[5]) ^ (~e & hash[6])) +
+              k[i] +
+              (w[i] =
+                i < 16
+                  ? w[i]
+                  : (w[i - 16] +
+                      (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                      w[i - 7] +
+                      (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                    0);
+            const temp2 =
+              (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+              ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash.unshift((temp1 + temp2) | 0);
+            hash[4] = (hash[4] + temp1) | 0;
+            hash.pop();
+          }
+          for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        let result = '';
+        for (let i = 0; i < 8; i++) {
+          for (let j = 3; j >= 0; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            result += (b < 16 ? '0' : '') + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      function shadeHex(hex, delta) {
+        const clean = (hex || '#888888').replace('#', '');
+        const num = parseInt(clean, 16);
+        const r = Math.max(0, Math.min(255, ((num >> 16) & 255) + delta));
+        const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + delta));
+        const b = Math.max(0, Math.min(255, (num & 255) + delta));
+        return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function dist(x1, y1, x2, y2) {
+        return Math.hypot(x2 - x1, y2 - y1);
+      }
+
+      // --------------------------------------------------------------------------
+      // 2. CLOUD SERVER BACKEND (Firebase Firestore + Auth, Zero localStorage)
+      // --------------------------------------------------------------------------
+      const CloudBackend = {
+        db: null,
+        auth: null,
+        authUser: null,
+        online: false,
+        statusMessage: '서버 연결 대기 중',
+        accountsCache: {},
+        unsubAccounts: null,
+        onRankingUpdated: null,
+
+        resolveConfig() {
+          if (GITHUB_PAGES_SERVER_CONFIG.apiKey && GITHUB_PAGES_SERVER_CONFIG.projectId) {
+            return { cfg: GITHUB_PAGES_SERVER_CONFIG, source: 'github-pages' };
+          }
+          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            try {
+              const parsed =
+                typeof __firebase_config === 'string'
+                  ? JSON.parse(__firebase_config)
+                  : __firebase_config;
+              if (parsed && parsed.apiKey && parsed.projectId) {
+                return { cfg: parsed, source: 'preview' };
+              }
+            } catch (e) {}
+          }
+          return null;
+        },
+
+        async init() {
+          const resolved = this.resolveConfig();
+          if (!resolved) {
+            this.online = false;
+            this.statusMessage = '오프라인 모드 (Firebase 키 미설정)';
+            updateServerStatusUI();
+            return false;
+          }
+
+          try {
+            const app = initializeApp(resolved.cfg);
+            this.auth = getAuth(app);
+            this.db = getFirestore(app);
+
+            // Authenticate FIRST before any Firestore operation
+            if (resolved.source === 'preview' && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+              this.authUser = cred.user;
+            } else {
+              const cred = await signInAnonymously(this.auth);
+              this.authUser = cred.user;
+            }
+
+            if (!this.authUser) throw new Error('Authentication failed');
+
+            this.online = true;
+            this.statusMessage =
+              resolved.source === 'github-pages'
+                ? '온라인 서버 연결됨 (subway-seat-rush)'
+                : '온라인 서버 연결됨';
+
+            this.subscribeAccounts();
+            updateServerStatusUI();
+            return true;
+          } catch (err) {
+            console.warn('[CloudBackend] Fallback to in-memory mode:', err);
+            this.online = false;
+            const code = err && err.code ? err.code : '';
+            if (code === 'auth/operation-not-allowed') {
+              this.statusMessage = '오프라인 (Firebase에서 익명 로그인을 켜주세요)';
+            } else if (code === 'auth/unauthorized-domain') {
+              this.statusMessage = '오프라인 (Firebase 승인된 도메인에 현재 주소를 추가해 주세요)';
+            } else {
+              this.statusMessage = '오프라인 (Firebase 익명 인증 또는 Firestore 규칙 확인)';
+            }
+            updateServerStatusUI();
+            return false;
+          }
+        },
+
+        accountsColRef() {
+          return collection(this.db, 'artifacts', APP_ID, 'public', 'data', PUBLIC_ACCOUNTS_COL);
+        },
+
+        accountDocRef(key) {
+          return doc(this.db, 'artifacts', APP_ID, 'public', 'data', PUBLIC_ACCOUNTS_COL, key);
+        },
+
+        sessionDocRef() {
+          return doc(this.db, 'artifacts', APP_ID, 'users', this.authUser.uid, 'session', 'active');
+        },
+
+        subscribeAccounts() {
+          if (!this.online || !this.authUser) return;
+          if (this.unsubAccounts) this.unsubAccounts();
+
+          this.unsubAccounts = onSnapshot(
+            this.accountsColRef(),
+            (snap) => {
+              const nextMap = {};
+              snap.forEach((docSnap) => {
+                nextMap[docSnap.id] = docSnap.data();
+              });
+              this.accountsCache = nextMap;
+              if (typeof this.onRankingUpdated === 'function') {
+                this.onRankingUpdated();
+              }
+            },
+            (err) => {
+              console.warn('[CloudBackend] onSnapshot error:', err);
+              this.online = false;
+              this.statusMessage = '실시간 랭킹 권한 오류 (Firestore 보안 규칙 게시 필요)';
+              updateServerStatusUI();
+            }
+          );
+        },
+
+        async fetchAccount(key) {
+          if (!this.online || !this.authUser) return this.accountsCache[key] || null;
+          try {
+            const snap = await getDoc(this.accountDocRef(key));
+            if (snap.exists()) {
+              const data = snap.data();
+              this.accountsCache[key] = data;
+              return data;
+            }
+            return null;
+          } catch (err) {
+            return this.accountsCache[key] || null;
+          }
+        },
+
+        async upsertAccount(key, data) {
+          this.accountsCache[key] = data;
+          if (!this.online || !this.authUser) return true;
+          try {
+            await setDoc(this.accountDocRef(key), data, { merge: true });
+            return true;
+          } catch (err) {
+            console.warn('[CloudBackend] upsertAccount error:', err);
+            return false;
+          }
+        },
+
+        async saveSessionKey(accountKey) {
+          if (!this.online || !this.authUser) return;
+          try {
+            await setDoc(this.sessionDocRef(), {
+              accountKey: accountKey || '',
+              updatedAt: Date.now()
+            });
+          } catch (err) {}
+        },
+
+        async loadSessionKey() {
+          if (!this.online || !this.authUser) return '';
+          try {
+            const snap = await getDoc(this.sessionDocRef());
+            return snap.exists() ? snap.data().accountKey || '' : '';
+          } catch (err) {
+            return '';
+          }
+        }
+      };
+
+      const AccountManager = {
+        currentUser: null,
+
+        isValidId(rawId) {
+          const id = rawId.trim();
+          return id.length >= 2 && id.length <= 12 && !/[\s/\\.]/.test(id);
+        },
+
+        async hasId(id) {
+          const existing = await CloudBackend.fetchAccount(id.trim().toLowerCase());
+          return Boolean(existing);
+        },
+
+        async register(rawId, password) {
+          const id = rawId.trim();
+          const key = id.toLowerCase();
+          if (!this.isValidId(id)) {
+            return { ok: false, msg: '아이디는 공백·슬래시·점 없이 2~12자로 입력해 주세요.' };
+          }
+          if (password.length < 4) {
+            return { ok: false, msg: '비밀번호는 4자 이상이어야 합니다.' };
+          }
+          const existing = await CloudBackend.fetchAccount(key);
+          if (existing) return { ok: false, msg: '이미 사용 중인 아이디입니다.' };
+
+          const acct = {
+            id,
+            pwHash: sha256Hex(`metro2:${key}:${password}`),
+            avatar: createDefaultAvatar(),
+            bestScore: 0,
+            bestStage: 1,
+            bestGrade: '-',
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          };
+          const saved = await CloudBackend.upsertAccount(key, acct);
+          if (!saved && CloudBackend.online) {
+            return { ok: false, msg: '서버 저장에 실패했습니다. Firestore 보안 규칙을 확인해 주세요.' };
+          }
+          await this.setActiveSession(acct, true);
+          return { ok: true, account: acct };
+        },
+
+        async login(rawId, password, remember = true) {
+          const id = rawId.trim();
+          const key = id.toLowerCase();
+          if (!this.isValidId(id)) return { ok: false, msg: '아이디 형식이 올바르지 않습니다.' };
+          const acct = await CloudBackend.fetchAccount(key);
+          if (!acct) return { ok: false, msg: '존재하지 않는 아이디입니다.' };
+          if (acct.pwHash !== sha256Hex(`metro2:${key}:${password}`)) {
+            return { ok: false, msg: '비밀번호가 일치하지 않습니다.' };
+          }
+          await this.setActiveSession(acct, remember);
+          return { ok: true, account: acct };
+        },
+
+        enterGuest() {
+          this.currentUser = {
+            id: '게스트',
+            isGuest: true,
+            avatar: createRandomAvatar(),
+            bestScore: 0,
+            bestStage: 1,
+            bestGrade: '-'
+          };
+          CloudBackend.saveSessionKey('');
+          return this.currentUser;
+        },
+
+        async setActiveSession(acct, remember) {
+          this.currentUser = {
+            id: acct.id,
+            isGuest: false,
+            avatar: Object.assign(createDefaultAvatar(), acct.avatar || {}),
+            bestScore: acct.bestScore || 0,
+            bestStage: acct.bestStage || 1,
+            bestGrade: acct.bestGrade || '-'
+          };
+          await CloudBackend.saveSessionKey(remember ? acct.id.toLowerCase() : '');
+        },
+
+        async restoreSession() {
+          const key = await CloudBackend.loadSessionKey();
+          if (!key) return null;
+          const acct = await CloudBackend.fetchAccount(key);
+          if (!acct) return null;
+          this.currentUser = {
+            id: acct.id,
+            isGuest: false,
+            avatar: Object.assign(createDefaultAvatar(), acct.avatar || {}),
+            bestScore: acct.bestScore || 0,
+            bestStage: acct.bestStage || 1,
+            bestGrade: acct.bestGrade || '-'
+          };
+          return this.currentUser;
+        },
+
+        async logout() {
+          this.currentUser = null;
+          await CloudBackend.saveSessionKey('');
+        },
+
+        saveAvatar(avatarCfg) {
+          if (!this.currentUser) return;
+          this.currentUser.avatar = Object.assign({}, avatarCfg);
+          if (!this.currentUser.isGuest) {
+            const key = this.currentUser.id.toLowerCase();
+            const existing = CloudBackend.accountsCache[key] || { id: this.currentUser.id };
+            CloudBackend.upsertAccount(key, {
+              ...existing,
+              avatar: Object.assign({}, avatarCfg),
+              updatedAt: Date.now()
+            });
+          }
+        },
+
+        recordProgress(score, stage, gradeLetter) {
+          if (!this.currentUser) return false;
+          let updatedBest = false;
+          if (score > this.currentUser.bestScore) {
+            this.currentUser.bestScore = score;
+            if (gradeLetter) this.currentUser.bestGrade = gradeLetter;
+            updatedBest = true;
+          }
+          if (stage > this.currentUser.bestStage) {
+            this.currentUser.bestStage = stage;
+          }
+          if (gradeLetter && this.currentUser.bestGrade === '-') {
+            this.currentUser.bestGrade = gradeLetter;
+          }
+          if (!this.currentUser.isGuest) {
+            const key = this.currentUser.id.toLowerCase();
+            const existing = CloudBackend.accountsCache[key] || { id: this.currentUser.id };
+            CloudBackend.upsertAccount(key, {
+              ...existing,
+              id: this.currentUser.id,
+              avatar: Object.assign({}, this.currentUser.avatar),
+              bestScore: this.currentUser.bestScore,
+              bestStage: this.currentUser.bestStage,
+              bestGrade: this.currentUser.bestGrade,
+              updatedAt: Date.now()
+            });
+          }
+          return updatedBest;
+        },
+
+        getRankingList() {
+          return Object.values(CloudBackend.accountsCache)
+            .sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0) || (b.bestStage || 1) - (a.bestStage || 1))
+            .slice(0, 50);
+        }
+      };
+
+      // --------------------------------------------------------------------------
+      // 3. WEB AUDIO API 8-BIT CHIPTUNE SOUND SYNTHESIZER
+      // --------------------------------------------------------------------------
+      class RetroAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        ensureContext() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        tone(freq, dur, type = 'square', vol = 0.08, delay = 0, slideTo = null) {
+          if (this.muted) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.01);
+        }
+        playClick() { this.tone(660, 0.05, 'square', 0.05); }
+        playDash() { this.tone(320, 0.12, 'sawtooth', 0.08, 0, 740); }
+        playArrivalChime() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.1, i * 0.12));
+        }
+        playSeatFanfare() {
+          [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.13, 'square', 0.08, i * 0.08));
+        }
+        playPenaltyBuzz() {
+          this.tone(180, 0.16, 'sawtooth', 0.09, 0, 110);
+          this.tone(140, 0.18, 'square', 0.07, 0.12, 95);
+        }
+        playBump() { this.tone(190, 0.09, 'triangle', 0.1, 0, 90); }
+        playSplash() {
+          this.tone(540, 0.08, 'triangle', 0.07, 0, 260);
+          this.tone(360, 0.12, 'sawtooth', 0.06, 0.05, 140);
+        }
+        playMegaphone() {
+          this.tone(440, 0.09, 'sawtooth', 0.08, 0, 620);
+          this.tone(620, 0.12, 'square', 0.07, 0.07, 380);
+        }
+        playStressTick(intensity) {
+          this.tone(320 + intensity * 260, 0.05, 'square', 0.05);
+        }
+        playStressBurst() {
+          this.tone(520, 0.1, 'sawtooth', 0.1, 0, 180);
+          this.tone(240, 0.22, 'square', 0.09, 0.09, 90);
+        }
+        playDoorWarning() { this.tone(880, 0.08, 'square', 0.06); }
+        playGameOver() {
+          [392, 349, 311, 261].forEach((f, i) => this.tone(f, 0.18, 'sawtooth', 0.08, i * 0.14));
+        }
+      }
+      const audio = new RetroAudio();
+
+      // --------------------------------------------------------------------------
+      // 4. 16-BIT PIXEL SPRITE & AVATAR ENGINE (Offscreen Canvas Caching)
+      // --------------------------------------------------------------------------
+      function makeOffscreen(w, h, drawFn) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        drawFn(g, w, h);
+        return c;
+      }
+
+      // Reusable 16-bit Pixel Humanoid Drawer (Player, Rivals, Seated NPCs, Villains)
+      function drawPixelHumanoid(g, cfg, opts = {}) {
+        const pose = opts.pose || 'idle';
+        const seated = pose === 'sit';
+        const broad = cfg.body === 'broad';
+        const ox = opts.ox || 0;
+        const oy = opts.oy || 0;
+
+        const skin = cfg.skin || '#ffe0bd';
+        const skinDark = shadeHex(skin, -24);
+        const hair = cfg.hairColor || '#1e1b18';
+        const hairHi = shadeHex(hair, 28);
+        const top = cfg.topColor || '#22c55e';
+        const topDark = shadeHex(top, -28);
+        const topHi = shadeHex(top, 22);
+        const bot = cfg.bottomColor || '#1e293b';
+        const botDark = shadeHex(bot, -20);
+
+        const px = (x, y, w, h, color) => {
+          g.fillStyle = color;
+          g.fillRect(Math.round(ox + x), Math.round(oy + y), Math.round(w), Math.round(h));
+        };
+
+        if (!seated) {
+          px(4, 20, 10, 2, 'rgba(0,0,0,0.35)');
+        }
+
+        // Legs & Shoes
+        const legSpread = opts.manspread ? 3 : 0;
+        if (seated) {
+          px(5 - legSpread, 13, 3 + legSpread, 4, bot);
+          px(10, 13, 3 + legSpread, 4, bot);
+          px(4 - legSpread, 16, 4 + legSpread, 2, '#111827');
+          px(10, 16, 4 + legSpread, 2, '#111827');
+        } else {
+          const lOff = pose === 'walk1' ? -1 : pose === 'walk2' ? 1 : pose === 'dash' ? -2 : 0;
+          const rOff = -lOff;
+          px(6, 15 + lOff, 2, 4, bot);
+          px(10, 15 + rOff, 2, 4, botDark);
+          px(5, 19 + lOff, 3, 2, '#0f172a');
+          px(10, 19 + rOff, 3, 2, '#0f172a');
+        }
+
+        // Torso & Outfit
+        const torsoX = broad ? 4 : 5;
+        const torsoW = broad ? 10 : 8;
+        const torsoY = 9;
+        const torsoH = seated ? 5 : 6;
+
+        px(torsoX, torsoY, torsoW, torsoH, top);
+        px(torsoX, torsoY, torsoW, 1, topHi);
+        px(torsoX, torsoY + torsoH - 1, torsoW, 1, topDark);
+
+        if (cfg.outfit === 'suit') {
+          px(8, torsoY, 2, torsoH - 1, '#f8fafc');
+          px(8, torsoY + 1, 2, 3, '#ef4444');
+        } else if (cfg.outfit === 'hoodie') {
+          px(7, torsoY, 4, 2, topDark);
+          px(6, torsoY + 3, 6, 2, topDark);
+        } else if (cfg.outfit === 'cardigan') {
+          px(8, torsoY, 2, torsoH, '#f8fafc');
+        } else if (cfg.outfit === 'jacket') {
+          px(8, torsoY, 2, torsoH, topHi);
+        } else if (cfg.outfit === 'sweater') {
+          px(torsoX + 1, torsoY + 2, torsoW - 2, 1, topHi);
+        }
+
+        // Arms
+        const armSwing = pose === 'walk1' ? 1 : pose === 'walk2' ? -1 : pose === 'dash' ? -2 : 0;
+        px(torsoX - 2, torsoY + 1 + armSwing, 2, 4, topDark);
+        px(torsoX - 2, torsoY + 4 + armSwing, 2, 1, skin);
+        px(torsoX + torsoW, torsoY + 1 - armSwing, 2, 4, topDark);
+        px(torsoX + torsoW, torsoY + 4 - armSwing, 2, 1, skin);
+
+        // Head
+        const headY = pose === 'dash' ? 2 : 1;
+        px(5, headY + 1, 8, 7, skin);
+        px(5, headY + 7, 8, 1, skinDark);
+
+        // Eyes
+        if (pose === 'stun') {
+          px(6, headY + 4, 2, 1, '#111827');
+          px(10, headY + 4, 2, 1, '#111827');
+        } else {
+          px(6, headY + 4, 1, 2, '#111827');
+          px(11, headY + 4, 1, 2, '#111827');
+        }
+
+        // Hair Styles
+        const hs = cfg.hairStyle || 'short';
+        if (hs !== 'buzz') {
+          px(5, headY, 8, 2, hair);
+          px(6, headY, 4, 1, hairHi);
+        } else {
+          px(5, headY + 1, 8, 1, hair);
+        }
+        if (hs === 'short') {
+          px(4, headY + 1, 1, 3, hair);
+          px(13, headY + 1, 1, 3, hair);
+        } else if (hs === 'bob') {
+          px(4, headY + 1, 1, 6, hair);
+          px(13, headY + 1, 1, 6, hair);
+        } else if (hs === 'long') {
+          px(4, headY + 1, 1, 9, hair);
+          px(13, headY + 1, 1, 9, hair);
+        } else if (hs === 'spiky') {
+          px(5, headY - 1, 2, 2, hair);
+          px(8, headY - 1, 2, 2, hair);
+          px(11, headY - 1, 2, 2, hair);
+        } else if (hs === 'ponytail') {
+          px(4, headY + 1, 1, 4, hair);
+          px(13, headY + 1, 2, 6, hair);
+        } else if (hs === 'curly') {
+          px(4, headY, 10, 3, hair);
+          px(4, headY + 3, 1, 3, hair);
+          px(13, headY + 3, 1, 3, hair);
+        } else if (hs === 'parted') {
+          px(4, headY + 1, 2, 3, hair);
+          px(12, headY + 1, 2, 3, hair);
+          px(8, headY + 1, 2, 1, skin);
+        }
+
+        // Accessories
+        const acc = cfg.accessory || 'none';
+        if (acc === 'glasses') {
+          px(5, headY + 3, 3, 3, 'rgba(56,189,248,0.4)');
+          px(10, headY + 3, 3, 3, 'rgba(56,189,248,0.4)');
+          px(8, headY + 4, 2, 1, '#0f172a');
+        } else if (acc === 'sunglasses') {
+          px(5, headY + 3, 3, 2, '#090d16');
+          px(10, headY + 3, 3, 2, '#090d16');
+          px(8, headY + 3, 2, 1, '#334155');
+        } else if (acc === 'cap') {
+          px(4, headY, 10, 2, '#ef4444');
+          px(4, headY + 1, 11, 1, '#b91c1c');
+        } else if (acc === 'beanie') {
+          px(5, headY - 1, 8, 3, '#f59e0b');
+          px(5, headY + 1, 8, 1, '#d97706');
+        } else if (acc === 'headset') {
+          px(4, headY + 2, 1, 4, '#38bdf8');
+          px(13, headY + 2, 1, 4, '#38bdf8');
+          px(5, headY - 1, 8, 1, '#0284c7');
+        } else if (acc === 'mask') {
+          px(6, headY + 6, 6, 2, '#f8fafc');
+        }
+      }
+
+      const AvatarEngine = {
+        buildPlayerSprites(avatarCfg) {
+          return {
+            idle: makeOffscreen(18, 22, (g) => drawPixelHumanoid(g, avatarCfg, { pose: 'idle' })),
+            walk1: makeOffscreen(18, 22, (g) => drawPixelHumanoid(g, avatarCfg, { pose: 'walk1' })),
+            walk2: makeOffscreen(18, 22, (g) => drawPixelHumanoid(g, avatarCfg, { pose: 'walk2' })),
+            dash: makeOffscreen(18, 22, (g) => drawPixelHumanoid(g, avatarCfg, { pose: 'dash' })),
+            stun: makeOffscreen(18, 22, (g) => drawPixelHumanoid(g, avatarCfg, { pose: 'stun' })),
+            sit: makeOffscreen(18, 18, (g) => drawPixelHumanoid(g, avatarCfg, { pose: 'sit' }))
+          };
+        },
+        drawThumbnail(canvas, avatarCfg, pose = 'idle') {
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const sp = makeOffscreen(18, pose === 'sit' ? 18 : 22, (g) =>
+            drawPixelHumanoid(g, avatarCfg, { pose })
+          );
+          const scale = Math.min(canvas.width / 18, canvas.height / 22);
+          const dw = Math.round(sp.width * scale);
+          const dh = Math.round(sp.height * scale);
+          ctx.drawImage(sp, Math.round((canvas.width - dw) / 2), Math.round((canvas.height - dh) / 2), dw, dh);
+        }
+      };
+
+      const SPRITES = {
+        player: null,
+        rivals: {},
+        passengers: [],
+        villains: {}
+      };
+
+      function buildAllSprites() {
+        SPRITES.player = AvatarEngine.buildPlayerSprites(
+          AccountManager.currentUser ? AccountManager.currentUser.avatar : createDefaultAvatar()
+        );
+
+        const rivalSpecs = {
+          ajumma: { body: 'broad', skin: '#f4c79d', hairStyle: 'curly', hairColor: '#3f2a1d', outfit: 'jacket', topColor: '#db2777', bottomColor: '#1e1b4b', accessory: 'none' },
+          worker: { body: 'slim', skin: '#ffe0bd', hairStyle: 'parted', hairColor: '#1e1b18', outfit: 'suit', topColor: '#334155', bottomColor: '#0f172a', accessory: 'glasses' },
+          student: { body: 'slim', skin: '#ffe0bd', hairStyle: 'short', hairColor: '#27272a', outfit: 'hoodie', topColor: '#2563eb', bottomColor: '#1e293b', accessory: 'headset' }
+        };
+        for (const [k, spec] of Object.entries(rivalSpecs)) {
+          SPRITES.rivals[k] = AvatarEngine.buildPlayerSprites(spec);
+        }
+
+        const passSpecs = [
+          { body: 'slim', skin: '#ffe0bd', hairStyle: 'bob', hairColor: '#292524', outfit: 'cardigan', topColor: '#fb7185', bottomColor: '#334155', accessory: 'none' },
+          { body: 'broad', skin: '#e4ad7d', hairStyle: 'short', hairColor: '#3f3f46', outfit: 'suit', topColor: '#475569', bottomColor: '#0f172a', accessory: 'glasses' },
+          { body: 'slim', skin: '#f4c79d', hairStyle: 'long', hairColor: '#451a03', outfit: 'sweater', topColor: '#a78bfa', bottomColor: '#1e293b', accessory: 'mask' },
+          { body: 'slim', skin: '#ffe0bd', hairStyle: 'parted', hairColor: '#18181b', outfit: 'jacket', topColor: '#0d9488', bottomColor: '#1f2937', accessory: 'none' },
+          { body: 'broad', skin: '#f4c79d', hairStyle: 'curly', hairColor: '#52525b', outfit: 'cardigan', topColor: '#d97706', bottomColor: '#292524', accessory: 'none' },
+          { body: 'slim', skin: '#ffe0bd', hairStyle: 'ponytail', hairColor: '#1c1917', outfit: 'hoodie', topColor: '#38bdf8', bottomColor: '#1e293b', accessory: 'headset' }
+        ];
+        SPRITES.passengers = passSpecs.map((spec) => AvatarEngine.buildPlayerSprites(spec));
+
+        SPRITES.villains = {
+          manspreader: makeOffscreen(24, 20, (g) => {
+            drawPixelHumanoid(
+              g,
+              { body: 'broad', skin: '#f4c79d', hairStyle: 'buzz', hairColor: '#1e293b', outfit: 'jacket', topColor: '#7f1d1d', bottomColor: '#111827', accessory: 'sunglasses' },
+              { pose: 'sit', ox: 3, oy: 1, manspread: true }
+            );
+          }),
+
+          backpacker: makeOffscreen(26, 22, (g) => {
+            g.fillStyle = '#065f46';
+            g.fillRect(15, 6, 9, 12);
+            g.fillStyle = '#10b981';
+            g.fillRect(16, 7, 7, 4);
+            g.fillStyle = '#047857';
+            g.fillRect(17, 12, 5, 4);
+            drawPixelHumanoid(
+              g,
+              { body: 'slim', skin: '#ffe0bd', hairStyle: 'spiky', hairColor: '#1f2937', outfit: 'hoodie', topColor: '#0284c7', bottomColor: '#1e293b', accessory: 'cap' },
+              { pose: 'walk1', ox: 1, oy: 0 }
+            );
+          }),
+
+          speakerphone: makeOffscreen(22, 22, (g) => {
+            drawPixelHumanoid(
+              g,
+              { body: 'broad', skin: '#e4ad7d', hairStyle: 'parted', hairColor: '#52525b', outfit: 'sweater', topColor: '#ca8a04', bottomColor: '#1f2937', accessory: 'none' },
+              { pose: 'idle', ox: 2, oy: 0 }
+            );
+            g.fillStyle = '#0f172a';
+            g.fillRect(16, 8, 3, 5);
+            g.fillStyle = '#38bdf8';
+            g.fillRect(17, 9, 1, 3);
+          }),
+
+          doorblocker: makeOffscreen(20, 22, (g) => {
+            drawPixelHumanoid(
+              g,
+              { body: 'broad', skin: '#ffe0bd', hairStyle: 'bob', hairColor: '#111827', outfit: 'jacket', topColor: '#475569', bottomColor: '#0f172a', accessory: 'headset' },
+              { pose: 'idle', ox: 1, oy: 0 }
+            );
+            g.fillStyle = '#38bdf8';
+            g.fillRect(7, 10, 6, 3);
+            g.fillStyle = '#e0f2fe';
+            g.fillRect(8, 11, 4, 1);
+          }),
+
+          peddler: makeOffscreen(32, 22, (g) => {
+            g.fillStyle = '#92400e';
+            g.fillRect(18, 9, 11, 8);
+            g.fillStyle = '#f59e0b';
+            g.fillRect(19, 6, 9, 4);
+            g.fillStyle = '#cbd5e1';
+            g.fillRect(17, 16, 13, 2);
+            g.fillStyle = '#0f172a';
+            g.fillRect(18, 18, 3, 3);
+            g.fillRect(26, 18, 3, 3);
+            drawPixelHumanoid(
+              g,
+              { body: 'broad', skin: '#e4ad7d', hairStyle: 'short', hairColor: '#3f3f46', outfit: 'jacket', topColor: '#b91c1c', bottomColor: '#1e293b', accessory: 'cap' },
+              { pose: 'dash', ox: 0, oy: 0 }
+            );
+          }),
+
+          snatcher: makeOffscreen(20, 22, (g) => {
+            drawPixelHumanoid(
+              g,
+              { body: 'slim', skin: '#ffe0bd', hairStyle: 'spiky', hairColor: '#facc15', outfit: 'jacket', topColor: '#7c3aed', bottomColor: '#0f172a', accessory: 'sunglasses' },
+              { pose: 'dash', ox: 1, oy: 0 }
+            );
+          }),
+
+          umbrella: makeOffscreen(28, 22, (g) => {
+            drawPixelHumanoid(
+              g,
+              { body: 'slim', skin: '#ffe0bd', hairStyle: 'parted', hairColor: '#1f2937', outfit: 'cardigan', topColor: '#0ea5e9', bottomColor: '#1e293b', accessory: 'none' },
+              { pose: 'walk1', ox: 1, oy: 0 }
+            );
+            g.fillStyle = '#1e3a8a';
+            g.fillRect(16, 11, 10, 3);
+            g.fillStyle = '#60a5fa';
+            g.fillRect(18, 11, 6, 1);
+            g.fillStyle = '#cbd5e1';
+            g.fillRect(26, 12, 2, 1);
+            g.fillStyle = '#38bdf8';
+            g.fillRect(23, 15, 1, 2);
+            g.fillRect(26, 14, 1, 2);
+          }),
+
+          coffee: makeOffscreen(24, 22, (g) => {
+            drawPixelHumanoid(
+              g,
+              { body: 'slim', skin: '#ffe0bd', hairStyle: 'long', hairColor: '#3f2a1d', outfit: 'suit', topColor: '#f8fafc', bottomColor: '#1e293b', accessory: 'sunglasses' },
+              { pose: 'walk2', ox: 1, oy: 0 }
+            );
+            g.fillStyle = '#22c55e';
+            g.fillRect(18, 5, 1, 4);
+            g.fillStyle = '#e2e8f0';
+            g.fillRect(16, 8, 5, 7);
+            g.fillStyle = '#78350f';
+            g.fillRect(17, 10, 3, 4);
+            g.fillStyle = '#bae6fd';
+            g.fillRect(17, 9, 2, 2);
+          }),
+
+          polehugger: makeOffscreen(22, 24, (g) => {
+            g.fillStyle = '#94a3b8';
+            g.fillRect(10, 0, 3, 24);
+            g.fillStyle = '#f8fafc';
+            g.fillRect(11, 0, 1, 24);
+            drawPixelHumanoid(
+              g,
+              { body: 'broad', skin: '#f4c79d', hairStyle: 'curly', hairColor: '#7c2d12', outfit: 'hoodie', topColor: '#ea580c', bottomColor: '#1f2937', accessory: 'beanie' },
+              { pose: 'idle', ox: 2, oy: 2 }
+            );
+            g.fillStyle = '#c2410c';
+            g.fillRect(8, 12, 6, 3);
+          }),
+
+          preacher: makeOffscreen(26, 22, (g) => {
+            drawPixelHumanoid(
+              g,
+              { body: 'broad', skin: '#e4ad7d', hairStyle: 'parted', hairColor: '#d4d4d8', outfit: 'suit', topColor: '#1e293b', bottomColor: '#0f172a', accessory: 'glasses' },
+              { pose: 'idle', ox: 1, oy: 0 }
+            );
+            g.fillStyle = '#dc2626';
+            g.fillRect(16, 8, 3, 4);
+            g.fillStyle = '#f8fafc';
+            g.fillRect(19, 6, 4, 8);
+            g.fillStyle = '#ef4444';
+            g.fillRect(22, 6, 2, 8);
+          })
+        };
+      }
+
+      // --------------------------------------------------------------------------
+      // 5. DOM REFERENCES & GAME STATE
+      // --------------------------------------------------------------------------
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const ui = {
+        ledText: document.getElementById('ledMarqueeText'),
+        hudAvatarCanvas: document.getElementById('hudAvatarCanvas'),
+        hudUserId: document.getElementById('hudUserId'),
+        hudUserGrade: document.getElementById('hudUserGrade'),
+        serverStatusPill: document.getElementById('serverStatusPill'),
+        hudUserStats: document.getElementById('hudUserStats'),
+        hudCrowd: document.getElementById('hudCrowd'),
+        hudStage: document.getElementById('hudStage'),
+        hudScore: document.getElementById('hudScore'),
+        hudCombo: document.getElementById('hudCombo'),
+        hudPhaseBadge: document.getElementById('hudPhaseBadge'),
+        hudTimer: document.getElementById('hudTimer'),
+        hudDashText: document.getElementById('hudDashText'),
+        hudDashFill: document.getElementById('hudDashFill'),
+        hudRiskText: document.getElementById('hudRiskText'),
+        hudRiskFill: document.getElementById('hudRiskFill'),
+        stageToast: document.getElementById('stageToast'),
+
+        titleOverlay: document.getElementById('titleOverlay'),
+        titleBestScore: document.getElementById('titleBestScore'),
+        clearOverlay: document.getElementById('clearOverlay'),
+        clearTitle: document.getElementById('clearTitle'),
+        clearBreakdown: document.getElementById('clearBreakdown'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        gameOverOverlay: document.getElementById('gameOverOverlay'),
+        gameOverReason: document.getElementById('gameOverReason'),
+        goGrade: document.getElementById('goGrade'),
+        goStage: document.getElementById('goStage'),
+        goScore: document.getElementById('goScore'),
+        goNewRecord: document.getElementById('goNewRecord'),
+
+        btnStart: document.getElementById('btnStart'),
+        btnRankTitle: document.getElementById('btnRankTitle'),
+        btnCodexTitle: document.getElementById('btnCodexTitle'),
+        btnNextStage: document.getElementById('btnNextStage'),
+        btnResume: document.getElementById('btnResume'),
+        btnRestartFromPause: document.getElementById('btnRestartFromPause'),
+        btnRetry: document.getElementById('btnRetry'),
+        btnRankGameOver: document.getElementById('btnRankGameOver'),
+        btnCodexGameOver: document.getElementById('btnCodexGameOver'),
+        btnPause: document.getElementById('btnPause'),
+        btnMute: document.getElementById('btnMute'),
+        btnTouchDash: document.getElementById('btnTouchDash'),
+
+        btnProfileAvatar: document.getElementById('btnProfileAvatar'),
+        btnProfileRanking: document.getElementById('btnProfileRanking'),
+        btnProfileCodex: document.getElementById('btnProfileCodex'),
+        btnSwitchAccount: document.getElementById('btnSwitchAccount'),
+        btnLogout: document.getElementById('btnLogout'),
+
+        authOverlay: document.getElementById('authOverlay'),
+        tabLogin: document.getElementById('tabLogin'),
+        tabSignup: document.getElementById('tabSignup'),
+        authMsg: document.getElementById('authMsg'),
+        loginForm: document.getElementById('loginForm'),
+        loginId: document.getElementById('loginId'),
+        loginPw: document.getElementById('loginPw'),
+        chkAutoLogin: document.getElementById('chkAutoLogin'),
+        btnLoginSubmit: document.getElementById('btnLoginSubmit'),
+        signupForm: document.getElementById('signupForm'),
+        signupId: document.getElementById('signupId'),
+        signupPw: document.getElementById('signupPw'),
+        signupPw2: document.getElementById('signupPw2'),
+        btnCheckDup: document.getElementById('btnCheckDup'),
+        btnSignupSubmit: document.getElementById('btnSignupSubmit'),
+        btnGuestPlay: document.getElementById('btnGuestPlay'),
+        btnAuthRanking: document.getElementById('btnAuthRanking'),
+
+        avatarOverlay: document.getElementById('avatarOverlay'),
+        avatarPreviewCanvas: document.getElementById('avatarPreviewCanvas'),
+        avatarOptionsPane: document.getElementById('avatarOptionsPane'),
+        btnRandomAvatar: document.getElementById('btnRandomAvatar'),
+        btnSaveAvatar: document.getElementById('btnSaveAvatar'),
+        btnCloseAvatar: document.getElementById('btnCloseAvatar'),
+
+        rankingOverlay: document.getElementById('rankingOverlay'),
+        rankingModeText: document.getElementById('rankingModeText'),
+        rankingCountText: document.getElementById('rankingCountText'),
+        rankingList: document.getElementById('rankingList'),
+        btnCloseRanking: document.getElementById('btnCloseRanking'),
+        btnCloseRankingBottom: document.getElementById('btnCloseRankingBottom'),
+
+        codexOverlay: document.getElementById('codexOverlay'),
+        codexGrid: document.getElementById('codexGrid'),
+        btnCloseCodex: document.getElementById('btnCloseCodex'),
+        btnCloseCodexBottom: document.getElementById('btnCloseCodexBottom')
+      };
+
+      const keys = { up: false, down: false, left: false, right: false };
+
+      const game = {
+        state: GAME_STATE.TITLE,
+        paused: false,
+        pausedBeforeModal: false,
+        authOpen: false,
+        avatarOpen: false,
+        rankingOpen: false,
+        codexOpen: false,
+
+        stage: 1,
+        score: 0,
+        highScore: 0,
+        combo: 0,
+        newRecordAchieved: false,
+
+        phaseTimer: 0,
+        rushDuration: 8.0,
+        doorOpenProgress: 0,
+        trainScrollX: 0,
+        trainSpeed: 180,
+        shakeTimer: 0,
+        shakeMag: 0,
+        toastTimer: 0,
+        stressBeepTimer: 0,
+        maxStressNow: 0,
+        hadStressBurst: false,
+        warnBeepLast: 99,
+        time: 0,
+
+        player: null,
+        seats: [],
+        rivals: [],
+        exitingNpcs: [],
+        villains: [],
+        hazards: [],
+        particles: [],
+        popups: [],
+        afterimages: []
+      };
+
+      function showToast(msg, duration = 2.0) {
+        ui.stageToast.textContent = msg;
+        ui.stageToast.classList.add('show');
+        game.toastTimer = duration;
+      }
+
+      function addPopup(x, y, text, color = '#fbbf24') {
+        game.popups.push({ x, y, text, color, life: 1.05, maxLife: 1.05 });
+      }
+
+      function spawnParticles(x, y, color, count = 8, speed = 42) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+          const sp = speed * (0.45 + Math.random() * 0.75);
+          game.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp,
+            color,
+            size: Math.random() > 0.5 ? 2 : 3,
+            life: 0.32 + Math.random() * 0.25
+          });
+        }
+      }
+
+      function getStationObj(stageNum) {
+        return STATIONS[(stageNum - 1) % STATIONS.length];
+      }
+
+      function getDifficulty(stageNum) {
+        const s = stageNum;
+        let crowd = '여유';
+        let crowdClass = 'txt-emerald';
+        if (s >= 9) { crowd = '콩나물시루'; crowdClass = 'txt-crimson'; }
+        else if (s >= 6) { crowd = '지옥철'; crowdClass = 'txt-crimson'; }
+        else if (s >= 4) { crowd = '혼잡'; crowdClass = 'txt-amber'; }
+        else if (s >= 2) { crowd = '보통'; crowdClass = 'txt-sky'; }
+
+        const openSeatCount = s <= 1 ? 3 : s <= 3 ? 2 : s <= 5 ? 2 : 1;
+        const fakeRatio = Math.min(0.65, (s - 1) * 0.11);
+        const noticeDur = Math.max(3.1, 4.5 - (s - 1) * 0.16);
+        const rushDur = Math.max(4.2, 8.0 - (s - 1) * 0.42);
+        const rivalCount = Math.min(5, 2 + Math.floor((s + 1) / 2));
+        const villainCount = s === 1 ? 2 : s <= 3 ? 3 : s <= 6 ? 4 : 5;
+        const stressRadius = Math.min(36, 30 + (s - 1) * 0.7);
+        const rivalSpeedMult = 1 + Math.min(0.45, (s - 1) * 0.055);
+        return {
+          crowd,
+          crowdClass,
+          openSeatCount,
+          fakeRatio,
+          noticeDur,
+          rushDur,
+          rivalCount,
+          villainCount,
+          stressRadius,
+          rivalSpeedMult
+        };
+      }
+
+      function getGradeInfo(score) {
+        if (score >= 9500) return { grade: 'S', label: '2호선 출퇴근의 신' };
+        if (score >= 6000) return { grade: 'A', label: '프로 자리 사냥꾼' };
+        if (score >= 3500) return { grade: 'B', label: '눈치 백단 통근러' };
+        if (score >= 1500) return { grade: 'C', label: '가끔 앉는 승객' };
+        return { grade: 'D', label: '만년 입석 승객' };
+      }
+
+      function createPlayer() {
+        return {
+          x: 160,
+          y: 108,
+          vx: 0,
+          vy: 0,
+          dirX: 0,
+          dirY: 1,
+          speed: 74,
+          dashTimer: 0,
+          dashCooldown: 0,
+          dashCooldownMax: 1.5,
+          stunTimer: 0,
+          slowTimer: 0,
+          slipTimer: 0,
+          slipVx: 0,
+          slipVy: 0,
+          confuseTimer: 0,
+          invulnTimer: 0,
+          seatedSeat: null,
+          animTime: 0,
+          noticeGuessSeatId: null
+        };
+      }
+
+      // --------------------------------------------------------------------------
+      // 6. STAGE BUILDER (Seats, Tells, Rivals, 10-Villain Spawner)
+      // --------------------------------------------------------------------------
+      function buildStageEntities(stageNum) {
+        const diff = getDifficulty(stageNum);
+        const seats = [];
+        let idCounter = 0;
+
+        ['top', 'bottom'].forEach((row) => {
+          const y = row === 'top' ? TOP_SEAT_Y : BOT_SEAT_Y;
+          SEAT_XS.forEach((x, idx) => {
+            const isPriority = idx === 0 || idx === 6;
+            const spriteIdx = Math.floor(Math.random() * SPRITES.passengers.length);
+            seats.push({
+              id: idCounter++,
+              row,
+              idx,
+              x,
+              y,
+              isPriority,
+              occupied: !isPriority,
+              occupantSprite: isPriority ? null : SPRITES.passengers[spriteIdx],
+              willExit: false,
+              isFake: false,
+              tellType: null,
+              tellStart: 0.4 + Math.random() * 1.4,
+              exited: false,
+              exitDelay: 0.1 + Math.random() * 0.45,
+              stress: 0,
+              stressSpeech: '',
+              stressSpeechTimer: 0,
+              isManspreader: false,
+              seatedBy: null
+            });
+          });
+        });
+
+        const standardSeats = seats.filter((s) => !s.isPriority && s.occupied);
+        const shuffled = standardSeats.slice().sort(() => Math.random() - 0.5);
+        const tells = ['phone', 'bag', 'look', 'foot'];
+
+        const exitSeats = shuffled.slice(0, diff.openSeatCount);
+        exitSeats.forEach((s) => {
+          s.willExit = true;
+          s.tellType = tells[Math.floor(Math.random() * tells.length)];
+        });
+
+        const remaining = shuffled.slice(diff.openSeatCount);
+        const fakeCount = Math.min(remaining.length - 1, Math.round(remaining.length * diff.fakeRatio));
+        for (let i = 0; i < fakeCount; i++) {
+          remaining[i].isFake = true;
+          remaining[i].tellType = tells[Math.floor(Math.random() * tells.length)];
+        }
+
+        const rivals = [];
+        const rivalTypes = ['ajumma', 'worker', 'student'];
+        for (let i = 0; i < diff.rivalCount; i++) {
+          const rType = rivalTypes[i % rivalTypes.length];
+          const baseSp = rType === 'ajumma' ? 66 : rType === 'student' ? 58 : 54;
+          rivals.push({
+            id: `rival-${i}`,
+            type: rType,
+            x: 68 + ((i * 49) % 185),
+            y: i % 2 === 0 ? 84 : 132,
+            vx: 0,
+            vy: 0,
+            speed: baseSp * diff.rivalSpeedMult,
+            targetSeat: null,
+            reactionDelay: Math.max(0.15, 0.55 - stageNum * 0.04) + Math.random() * 0.35,
+            seatedSeat: null,
+            animTime: Math.random() * 4,
+            wanderAngle: Math.random() * Math.PI * 2
+          });
+        }
+
+        const eligible = VILLAIN_CATALOG.filter((v) => v.minStage <= stageNum);
+        const pickedTypes = [];
+
+        const newEligible = eligible.filter((v) => v.isNew);
+        if (newEligible.length > 0) {
+          const featured = newEligible[Math.floor(Math.random() * newEligible.length)];
+          pickedTypes.push(featured.id);
+        }
+
+        const pool = eligible
+          .map((v) => v.id)
+          .filter((id) => !pickedTypes.includes(id))
+          .sort(() => Math.random() - 0.5);
+
+        while (pickedTypes.length < diff.villainCount && pool.length > 0) {
+          pickedTypes.push(pool.shift());
+        }
+
+        const villains = [];
+        const usedPoles = [];
+
+        for (const vType of pickedTypes) {
+          if (vType === 'manspreader') {
+            const nonExit = seats.filter((s) => !s.isPriority && !s.willExit && !s.isManspreader);
+            const nearExit = nonExit.filter((s) =>
+              exitSeats.some((es) => es.row === s.row && Math.abs(es.idx - s.idx) === 1)
+            );
+            const hostSeat =
+              nearExit.length > 0
+                ? nearExit[Math.floor(Math.random() * nearExit.length)]
+                : nonExit[Math.floor(Math.random() * nonExit.length)];
+            if (hostSeat) {
+              hostSeat.isManspreader = true;
+              hostSeat.isFake = false;
+              hostSeat.tellType = null;
+              villains.push({
+                type: 'manspreader',
+                x: hostSeat.x,
+                y: hostSeat.y,
+                seat: hostSeat,
+                timer: 0
+              });
+            }
+          } else if (vType === 'backpacker') {
+            villains.push({
+              type: 'backpacker',
+              x: 110 + Math.random() * 100,
+              y: 88 + Math.random() * 40,
+              vx: Math.random() > 0.5 ? 28 : -28,
+              vy: 0,
+              facing: 1,
+              turnTimer: 1.5 + Math.random() * 1.2,
+              hitCooldown: 0
+            });
+          } else if (vType === 'speakerphone') {
+            villains.push({
+              type: 'speakerphone',
+              x: 90 + Math.random() * 140,
+              y: 82 + Math.random() * 52,
+              vx: (Math.random() - 0.5) * 26,
+              vy: (Math.random() - 0.5) * 18,
+              pulseTimer: 1.2 + Math.random(),
+              waveRadius: 0,
+              waveActive: false,
+              waveHitDone: false
+            });
+          } else if (vType === 'doorblocker') {
+            const sideLeft = Math.random() > 0.5;
+            villains.push({
+              type: 'doorblocker',
+              x: sideLeft ? 54 : 266,
+              y: Math.random() > 0.5 ? 74 : 142,
+              speechTimer: 0
+            });
+          } else if (vType === 'peddler') {
+            villains.push({
+              type: 'peddler',
+              x: -36,
+              y: 108,
+              dir: 1,
+              mode: 'idle',
+              timer: 1.2 + Math.random() * 1.2,
+              hitCooldown: 0
+            });
+          } else if (vType === 'snatcher') {
+            villains.push({
+              type: 'snatcher',
+              x: Math.random() > 0.5 ? 76 : 244,
+              y: 108,
+              speed: 118 + stageNum * 4,
+              targetSeat: null,
+              telegraphTimer: 0,
+              seatedSeat: null,
+              speech: ''
+            });
+          } else if (vType === 'umbrella') {
+            villains.push({
+              type: 'umbrella',
+              x: 84 + Math.random() * 150,
+              y: 78 + Math.random() * 60,
+              vx: Math.random() > 0.5 ? 24 : -24,
+              vy: (Math.random() - 0.5) * 16,
+              facing: 1,
+              swingCooldown: 1.4 + Math.random() * 0.9,
+              swingActiveTimer: 0,
+              hitCooldown: 0
+            });
+          } else if (vType === 'coffee') {
+            villains.push({
+              type: 'coffee',
+              x: 70 + Math.random() * 180,
+              y: 76 + Math.random() * 64,
+              vx: Math.random() > 0.5 ? 40 : -40,
+              vy: (Math.random() - 0.5) * 26,
+              spillTimer: 1.6 + Math.random(),
+              hitCooldown: 0,
+              speechTimer: 0
+            });
+          } else if (vType === 'polehugger') {
+            const poleX = usedPoles.includes(118) ? 202 : Math.random() > 0.5 ? 118 : 202;
+            usedPoles.push(poleX);
+            villains.push({
+              type: 'polehugger',
+              x: poleX,
+              y: 108,
+              angle: Math.random() * Math.PI * 2,
+              hitCooldown: 0
+            });
+          } else if (vType === 'preacher') {
+            const startLeft = Math.random() > 0.5;
+            villains.push({
+              type: 'preacher',
+              x: startLeft ? 66 : 254,
+              y: 92 + Math.random() * 32,
+              dir: startLeft ? 1 : -1,
+              speed: 22,
+              shoutCooldown: 1.5 + Math.random(),
+              shoutActiveTimer: 0,
+              hitCooldown: 0
+            });
+          }
+        }
+
+        return { seats, rivals, villains };
+      }
+
+      // --------------------------------------------------------------------------
+      // 7. STAGE LIFECYCLE & SCORING
+      // --------------------------------------------------------------------------
+      function startNewGame() {
+        audio.ensureContext();
+        audio.playClick();
+        game.stage = 1;
+        game.score = 0;
+        game.combo = 0;
+        game.newRecordAchieved = false;
+        game.paused = false;
+        ui.titleOverlay.classList.add('hidden');
+        ui.gameOverOverlay.classList.add('hidden');
+        ui.clearOverlay.classList.add('hidden');
+        ui.pauseOverlay.classList.add('hidden');
+        setupStage(1);
+      }
+
+      function setupStage(stageNum) {
+        game.stage = stageNum;
+        const station = getStationObj(stageNum);
+        const diff = getDifficulty(stageNum);
+
+        game.player = createPlayer();
+        const built = buildStageEntities(stageNum);
+        game.seats = built.seats;
+        game.rivals = built.rivals;
+        game.villains = built.villains;
+        game.exitingNpcs = [];
+        game.hazards = [];
+        game.particles = [];
+        game.popups = [];
+        game.afterimages = [];
+
+        game.state = GAME_STATE.APPROACHING;
+        game.phaseTimer = 1.5;
+        game.rushDuration = diff.rushDur;
+        game.doorOpenProgress = 0;
+        game.trainSpeed = 190;
+        game.hadStressBurst = false;
+        game.maxStressNow = 0;
+        game.warnBeepLast = 99;
+
+        const villainNames = game.villains
+          .map((v) => VILLAIN_CATALOG.find((c) => c.id === v.type)?.name)
+          .filter(Boolean)
+          .join(', ');
+
+        ui.ledText.textContent =
+          `이번 역은 ${station.name}, ${station.name}역입니다` +
+          (station.transfer ? ' (환승역 러시 주의!)' : '') +
+          ` · 출현 빌런: ${villainNames || '없음'}`;
+
+        showToast(
+          station.transfer
+            ? `⚡ ST.${stageNum} ${station.name}역 [환승역 러시!]`
+            : `🚇 ST.${stageNum} ${station.name}역 진입 중!`,
+          1.9
+        );
+        updateHUD();
+      }
+
+      function triggerSeatClear(seat) {
+        game.state = GAME_STATE.CLEAR;
+        game.player.seatedSeat = seat;
+        game.player.x = seat.x;
+        game.player.y = seat.y;
+        seat.seatedBy = 'player';
+        seat.occupied = true;
+
+        audio.playSeatFanfare();
+        spawnParticles(seat.x, seat.y, '#22c55e', 16, 60);
+
+        game.combo += 1;
+        const comboMult = Math.min(3.0, 1 + (game.combo - 1) * 0.25);
+        const basePts = 500 + game.stage * 100;
+        const speedRatio = clamp(game.phaseTimer / game.rushDuration, 0, 1);
+        const speedBonus = Math.round(speedRatio * 500);
+        const senseBonus = game.player.noticeGuessSeatId === seat.id ? 300 : 0;
+        const mannerBonus = !game.hadStressBurst ? 200 : 0;
+        const subtotal = basePts + speedBonus + senseBonus + mannerBonus;
+        const totalGained = Math.round(subtotal * comboMult);
+
+        game.score += totalGained;
+        const currentGrade = getGradeInfo(game.score).grade;
+        if (game.score > game.highScore) {
+          game.highScore = game.score;
+          game.newRecordAchieved = true;
+        }
+        AccountManager.recordProgress(game.score, game.stage, currentGrade);
+        refreshAccountProfileUI();
+
+        const station = getStationObj(game.stage);
+        ui.clearTitle.textContent = `ST.${game.stage} ${station.name}역 착석 성공!`;
+        ui.clearBreakdown.innerHTML = `
+          <div class="score-line"><span>기본 착석 점수</span><span class="font-arcade">+${basePts}</span></div>
+          <div class="score-line"><span>스피드 보너스</span><span class="font-arcade txt-sky">+${speedBonus}</span></div>
+          <div class="score-line"><span>눈치 100단 보너스</span><span class="font-arcade ${senseBonus ? 'txt-emerald' : 'txt-muted'}">+${senseBonus}</span></div>
+          <div class="score-line"><span>매너 거리 보너스 (위험 폭발 0회)</span><span class="font-arcade ${mannerBonus ? 'txt-emerald' : 'txt-crimson'}">+${mannerBonus}</span></div>
+          <div class="score-line"><span>연속 착석 콤보 배율 (${game.combo}연승)</span><span class="font-arcade txt-amber">x${comboMult.toFixed(2)}</span></div>
+          <div class="score-line total"><span>이번 역 획득 점수</span><span class="font-arcade">+${totalGained}점</span></div>
+        `;
+        ui.clearOverlay.classList.remove('hidden');
+        updateHUD();
+      }
+
+      function triggerGameOver(reasonText) {
+        game.state = GAME_STATE.GAME_OVER;
+        audio.playGameOver();
+
+        const gradeInfo = getGradeInfo(game.score);
+        if (game.score > game.highScore) {
+          game.highScore = game.score;
+          game.newRecordAchieved = true;
+        }
+        AccountManager.recordProgress(game.score, game.stage, gradeInfo.grade);
+        refreshAccountProfileUI();
+
+        ui.gameOverReason.textContent = reasonText;
+        ui.goGrade.textContent = `${gradeInfo.grade} (${gradeInfo.label})`;
+        ui.goStage.textContent = `ST.${game.stage}`;
+        ui.goScore.textContent = `${game.score}`;
+        ui.goNewRecord.classList.toggle('hidden', !game.newRecordAchieved);
+        ui.gameOverOverlay.classList.remove('hidden');
+        updateHUD();
+      }
+
+      // --------------------------------------------------------------------------
+      // 8. CORE UPDATE LOOP (Player, Risk Gauge, 10 Villains, Rivals, Hazards)
+      // --------------------------------------------------------------------------
+      function penalizePlayer(points, knockVx, knockVy, stunSec, toastMsg) {
+        const p = game.player;
+        game.score = Math.max(0, game.score - points);
+        if (stunSec > 0) p.stunTimer = Math.max(p.stunTimer, stunSec);
+        p.invulnTimer = 0.7;
+        p.x = clamp(p.x + knockVx * 0.22, FLOOR_MIN_X, FLOOR_MAX_X);
+        p.y = clamp(p.y + knockVy * 0.22, FLOOR_MIN_Y, FLOOR_MAX_Y);
+        game.shakeTimer = 0.24;
+        game.shakeMag = 3.5;
+        addPopup(p.x, p.y - 14, `-${points}`, '#f87171');
+        if (toastMsg) showToast(toastMsg, 1.4);
+      }
+
+      function triggerDash() {
+        const p = game.player;
+        if (!p || (game.state !== GAME_STATE.NOTICE && game.state !== GAME_STATE.RUSH)) return;
+        if (p.dashCooldown > 0 || p.stunTimer > 0) return;
+
+        p.dashTimer = 0.19;
+        p.dashCooldown = p.dashCooldownMax;
+        p.slipTimer = 0;
+        audio.playDash();
+        spawnParticles(p.x, p.y + 6, '#38bdf8', 7, 36);
+      }
+
+      function updatePlayer(dt) {
+        const p = game.player;
+        if (!p || p.seatedSeat) return;
+
+        p.dashTimer = Math.max(0, p.dashTimer - dt);
+        p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+        p.stunTimer = Math.max(0, p.stunTimer - dt);
+        p.slowTimer = Math.max(0, p.slowTimer - dt);
+        p.slipTimer = Math.max(0, p.slipTimer - dt);
+        p.confuseTimer = Math.max(0, p.confuseTimer - dt);
+        p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+
+        let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        let iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+
+        if (p.confuseTimer > 0) {
+          ix = -ix;
+          iy = -iy;
+        }
+
+        if (ix !== 0 || iy !== 0) {
+          const len = Math.hypot(ix, iy);
+          ix /= len;
+          iy /= len;
+          p.dirX = ix;
+          p.dirY = iy;
+        }
+
+        if (p.stunTimer > 0) {
+          p.vx = 0;
+          p.vy = 0;
+        } else if (p.slipTimer > 0) {
+          p.vx = p.slipVx;
+          p.vy = p.slipVy;
+        } else {
+          let mult = 1;
+          if (p.dashTimer > 0) mult = 2.45;
+          else if (p.slowTimer > 0) mult = 0.5;
+          const moveX = p.dashTimer > 0 ? p.dirX : ix;
+          const moveY = p.dashTimer > 0 ? p.dirY : iy;
+          p.vx = moveX * p.speed * mult;
+          p.vy = moveY * p.speed * mult;
+        }
+
+        p.x = clamp(p.x + p.vx * dt, FLOOR_MIN_X, FLOOR_MAX_X);
+        p.y = clamp(p.y + p.vy * dt, FLOOR_MIN_Y, FLOOR_MAX_Y);
+
+        if (Math.hypot(p.vx, p.vy) > 4) {
+          p.animTime += dt * (p.dashTimer > 0 ? 14 : 8);
+        }
+
+        if (p.dashTimer > 0 && Math.random() < 0.65) {
+          game.afterimages.push({ x: p.x, y: p.y, life: 0.16 });
+        }
+
+        if (game.state === GAME_STATE.NOTICE) {
+          let bestSeat = null;
+          let bestD = 58;
+          for (const s of game.seats) {
+            if (!s.isPriority && s.willExit) {
+              const fy = s.row === 'top' ? 58 : 158;
+              const d = dist(p.x, p.y, s.x, fy);
+              if (d < bestD) {
+                bestD = d;
+                bestSeat = s;
+              }
+            }
+          }
+          if (bestSeat) p.noticeGuessSeatId = bestSeat.id;
+        }
+
+        if (game.state === GAME_STATE.RUSH && p.stunTimer <= 0) {
+          for (const seat of game.seats) {
+            if (seat.occupied) continue;
+            const approachY = seat.row === 'top' ? 56 : 160;
+            const dx = Math.abs(p.x - seat.x);
+            const dy = Math.abs(p.y - approachY);
+
+            const nearManspread = game.seats.some(
+              (other) => other.row === seat.row && Math.abs(other.idx - seat.idx) === 1 && other.isManspreader
+            );
+
+            const maxDx = nearManspread ? 7 : 13;
+            if (dy < 11 && dx < maxDx) {
+              if (seat.isPriority) {
+                if (p.invulnTimer <= 0) {
+                  audio.playPenaltyBuzz();
+                  const pushY = seat.row === 'top' ? 90 : -90;
+                  penalizePlayer(100, 0, pushY, 0.35, '🩷 임산부 배려석은 양보하세요! (-100)');
+                }
+              } else {
+                triggerSeatClear(seat);
+                return;
+              }
+            } else if (nearManspread && dy < 12 && dx >= maxDx && dx < 16 && p.invulnTimer <= 0) {
+              audio.playBump();
+              const pushX = p.x < seat.x ? -70 : 70;
+              penalizePlayer(30, pushX, seat.row === 'top' ? 50 : -50, 0.15, '🦵 쩍벌남 다리에 걸렸습니다! 정면 진입!');
+            }
+          }
+        }
+      }
+
+      // Personal Space Risk Gauge (눈치 부담 게이지)
+      function updatePersonalSpaceRisk(dt) {
+        const p = game.player;
+        if (!p || (game.state !== GAME_STATE.NOTICE && game.state !== GAME_STATE.RUSH)) {
+          game.maxStressNow = 0;
+          return;
+        }
+
+        const diff = getDifficulty(game.stage);
+        let maxStress = 0;
+
+        for (const seat of game.seats) {
+          if (seat.stressSpeechTimer > 0) seat.stressSpeechTimer -= dt;
+          if (!seat.occupied || seat.isPriority || seat.seatedBy) {
+            seat.stress = Math.max(0, seat.stress - 35 * dt);
+            continue;
+          }
+
+          const frontY = seat.row === 'top' ? 56 : 160;
+          const d = dist(p.x, p.y, seat.x, frontY);
+
+          if (d < diff.stressRadius) {
+            const isSignaling = Boolean(seat.tellType) && game.phaseTimer < diff.noticeDur - seat.tellStart + 2;
+            const rate = isSignaling || seat.willExit ? 41 : 27;
+            seat.stress = Math.min(100, seat.stress + rate * dt);
+          } else {
+            seat.stress = Math.max(0, seat.stress - 22 * dt);
+          }
+
+          if (seat.stress > maxStress) maxStress = seat.stress;
+
+          if (seat.stress >= 100) {
+            seat.stress = 0;
+            game.hadStressBurst = true;
+            game.combo = 0;
+            audio.playStressBurst();
+
+            const pushY = seat.row === 'top' ? 140 : -140;
+            penalizePlayer(150, (Math.random() - 0.5) * 60, pushY, 1.1, '💢 부담 폭발! 너무 가까이 서 있었습니다 (-150)');
+            spawnParticles(seat.x, frontY, '#ef4444', 12, 50);
+
+            if (seat.willExit && !seat.exited) {
+              const otherExits = game.seats.filter((s) => s.id !== seat.id && s.willExit && !s.exited);
+              if (otherExits.length > 0) {
+                seat.willExit = false;
+                seat.isFake = true;
+                seat.stressSpeech = '부담돼서 다음 역에...';
+              } else {
+                seat.exitDelay += 0.9;
+                seat.stressSpeech = '좀 비켜주세요!!';
+              }
+            } else {
+              seat.stressSpeech = Math.random() > 0.5 ? '부담스러워요!' : '너무 가까워요!';
+            }
+            seat.stressSpeechTimer = 1.6;
+          }
+        }
+
+        game.maxStressNow = maxStress;
+        if (maxStress >= 50) {
+          game.stressBeepTimer -= dt;
+          if (game.stressBeepTimer <= 0) {
+            audio.playStressTick((maxStress - 50) / 50);
+            game.stressBeepTimer = maxStress > 80 ? 0.16 : 0.28;
+          }
+        } else {
+          game.stressBeepTimer = 0;
+        }
+      }
+
+      // Floor Hazards (Water Puddles & Coffee Spills)
+      function updateHazards(dt) {
+        const p = game.player;
+        for (let i = game.hazards.length - 1; i >= 0; i--) {
+          const h = game.hazards[i];
+          h.life -= dt;
+          if (h.life <= 0) {
+            game.hazards.splice(i, 1);
+            continue;
+          }
+          if (p && p.invulnTimer <= 0 && p.dashTimer <= 0 && p.slipTimer <= 0 && p.stunTimer <= 0) {
+            if (dist(p.x, p.y + 4, h.x, h.y) < h.radius + 5) {
+              audio.playSplash();
+              const mag = Math.hypot(p.vx, p.vy);
+              const svx = mag > 8 ? (p.vx / mag) * 95 : (p.dirX || 1) * 95;
+              const svy = mag > 8 ? (p.vy / mag) * 95 : p.dirY * 95;
+              p.slipTimer = h.type === 'coffee' ? 0.85 : 0.65;
+              p.slipVx = svx;
+              p.slipVy = svy;
+              p.invulnTimer = 0.85;
+              const pts = h.type === 'coffee' ? 60 : 40;
+              game.score = Math.max(0, game.score - pts);
+              addPopup(p.x, p.y - 12, `미끄덩! -${pts}`, h.type === 'coffee' ? '#f59e0b' : '#38bdf8');
+              showToast(
+                h.type === 'coffee' ? '☕ 쏟아진 아아를 밟고 미끄러졌습니다!' : '💧 젖은 우산 물웅덩이에 미끄러졌습니다!',
+                1.3
+              );
+              spawnParticles(p.x, p.y + 6, h.type === 'coffee' ? '#92400e' : '#38bdf8', 7, 36);
+            }
+          }
+        }
+      }
+
+      // Update All 10 Subway Villains
+      function updateVillains(dt) {
+        const p = game.player;
+        if (!p) return;
+
+        for (const v of game.villains) {
+          if (v.hitCooldown > 0) v.hitCooldown -= dt;
+          if (v.speechTimer > 0) v.speechTimer -= dt;
+
+          if (v.type === 'backpacker') {
+            v.turnTimer -= dt;
+            if (v.turnTimer <= 0) {
+              v.vx = -v.vx;
+              v.facing = v.vx >= 0 ? 1 : -1;
+              v.turnTimer = 1.6 + Math.random() * 1.1;
+            }
+            v.x += v.vx * dt;
+            if (v.x < 48 || v.x > 272) {
+              v.vx = -v.vx;
+              v.facing = v.vx >= 0 ? 1 : -1;
+              v.x = clamp(v.x, 48, 272);
+            }
+            const packX = v.x - v.facing * 9;
+            if (p.invulnTimer <= 0 && v.hitCooldown <= 0 && dist(p.x, p.y, packX, v.y) < 13) {
+              v.hitCooldown = 0.8;
+              audio.playBump();
+              penalizePlayer(80, (p.x - packX) * 8, (p.y - v.y) * 8, 0.45, '🎒 대왕 백팩에 강타당했습니다! (-80)');
+              spawnParticles(packX, v.y, '#10b981', 8, 40);
+            }
+          } else if (v.type === 'speakerphone') {
+            v.x += v.vx * dt;
+            v.y += v.vy * dt;
+            if (v.x < 56 || v.x > 264) v.vx = -v.vx;
+            if (v.y < 72 || v.y > 144) v.vy = -v.vy;
+            v.x = clamp(v.x, 56, 264);
+            v.y = clamp(v.y, 72, 144);
+
+            v.pulseTimer -= dt;
+            if (v.pulseTimer <= 0 && !v.waveActive) {
+              v.waveActive = true;
+              v.waveRadius = 6;
+              v.waveHitDone = false;
+              v.pulseTimer = 2.6;
+            }
+            if (v.waveActive) {
+              v.waveRadius += 58 * dt;
+              const dp = dist(p.x, p.y, v.x, v.y);
+              if (!v.waveHitDone && Math.abs(dp - v.waveRadius) < 7 && p.invulnTimer <= 0) {
+                v.waveHitDone = true;
+                p.slowTimer = 1.25;
+                audio.playPenaltyBuzz();
+                penalizePlayer(50, 0, 0, 0, '🔊 스피커폰 소음 파동! 이동속도 저하 (-50)');
+              }
+              if (v.waveRadius >= 46) v.waveActive = false;
+            }
+          } else if (v.type === 'doorblocker') {
+            const d = dist(p.x, p.y, v.x, v.y);
+            if (d < 15 && d > 0.1) {
+              const nx = (p.x - v.x) / d;
+              const ny = (p.y - v.y) / d;
+              p.x = clamp(v.x + nx * 15.5, FLOOR_MIN_X, FLOOR_MAX_X);
+              p.y = clamp(v.y + ny * 15.5, FLOOR_MIN_Y, FLOOR_MAX_Y);
+              if (v.speechTimer <= 0) {
+                v.speechTimer = 1.2;
+                audio.playBump();
+              }
+            }
+          } else if (v.type === 'peddler') {
+            v.timer -= dt;
+            if (v.mode === 'idle' && v.timer <= 0 && (game.state === GAME_STATE.NOTICE || game.state === GAME_STATE.RUSH)) {
+              v.mode = 'warn';
+              v.dir = Math.random() > 0.5 ? 1 : -1;
+              v.y = 88 + Math.random() * 40;
+              v.x = v.dir === 1 ? -26 : LOGICAL_W + 26;
+              v.timer = 1.35;
+              showToast('🛒 잡상인 구르마 카트 진입 경고! 위/아래로 피하세요!', 1.3);
+            } else if (v.mode === 'warn' && v.timer <= 0) {
+              v.mode = 'charge';
+            } else if (v.mode === 'charge') {
+              v.x += v.dir * 138 * dt;
+              if (p.invulnTimer <= 0 && v.hitCooldown <= 0 && Math.abs(p.x - v.x) < 17 && Math.abs(p.y - v.y) < 13) {
+                v.hitCooldown = 0.9;
+                audio.playPenaltyBuzz();
+                penalizePlayer(100, v.dir * 120, p.y < v.y ? -90 : 90, 0.65, '🛒 잡상인 카트에 치였습니다! (-100)');
+                spawnParticles(p.x, p.y, '#f59e0b', 12, 55);
+              }
+              if ((v.dir === 1 && v.x > LOGICAL_W + 40) || (v.dir === -1 && v.x < -40)) {
+                v.mode = 'idle';
+                v.timer = 2.8 + Math.random() * 1.4;
+              }
+            }
+          } else if (v.type === 'snatcher') {
+            if (v.seatedSeat) continue;
+            if (game.state === GAME_STATE.RUSH) {
+              if (!v.targetSeat || v.targetSeat.occupied) {
+                const opens = game.seats.filter((s) => !s.isPriority && !s.occupied);
+                if (opens.length > 0) {
+                  v.targetSeat = opens.sort((a, b) => dist(v.x, v.y, a.x, a.y) - dist(v.x, v.y, b.x, b.y))[0];
+                  v.telegraphTimer = 0.36;
+                  v.speech = '⚡ 내 자리다!';
+                }
+              }
+              if (v.targetSeat && !v.targetSeat.occupied) {
+                if (v.telegraphTimer > 0) {
+                  v.telegraphTimer -= dt;
+                } else {
+                  const tx = v.targetSeat.x;
+                  const ty = v.targetSeat.row === 'top' ? 52 : 164;
+                  const d = dist(v.x, v.y, tx, ty);
+                  if (d < 8) {
+                    v.targetSeat.occupied = true;
+                    v.targetSeat.seatedBy = 'snatcher';
+                    v.seatedSeat = v.targetSeat;
+                    v.x = v.targetSeat.x;
+                    v.y = v.targetSeat.y;
+                    audio.playBump();
+                    showToast('⚡ 새치기 빌런이 자리를 낚아챘습니다!', 1.3);
+                    checkAllOpenSeatsGone();
+                  } else {
+                    v.x += ((tx - v.x) / d) * v.speed * dt;
+                    v.y += ((ty - v.y) / d) * v.speed * dt;
+                    if (Math.random() < 0.5) {
+                      game.particles.push({ x: v.x, y: v.y, vx: 0, vy: 0, color: '#facc15', size: 2, life: 0.16 });
+                    }
+                  }
+                }
+              }
+            }
+          } else if (v.type === 'umbrella') {
+            v.x += v.vx * dt;
+            v.y += v.vy * dt;
+            if (v.x < 52 || v.x > 268) {
+              v.vx = -v.vx;
+              v.x = clamp(v.x, 52, 268);
+            }
+            if (v.y < 72 || v.y > 144) {
+              v.vy = -v.vy;
+              v.y = clamp(v.y, 72, 144);
+            }
+            v.facing = v.vx >= 0 ? 1 : -1;
+
+            v.swingCooldown -= dt;
+            if (v.swingCooldown <= 0) {
+              v.swingActiveTimer = 0.48;
+              v.swingCooldown = 2.4 + Math.random() * 0.7;
+              if (game.hazards.length < 10) {
+                game.hazards.push({
+                  type: 'water',
+                  x: clamp(v.x + v.facing * 12, 34, 286),
+                  y: clamp(v.y + 6, 66, 152),
+                  radius: 10,
+                  life: 6.2
+                });
+              }
+            }
+
+            if (v.swingActiveTimer > 0) {
+              v.swingActiveTimer -= dt;
+              const tipX = v.x + v.facing * 15;
+              const tipY = v.y + Math.sin(v.swingActiveTimer * 18) * 6;
+              if (p.invulnTimer <= 0 && v.hitCooldown <= 0 && dist(p.x, p.y, tipX, tipY) < 12) {
+                v.hitCooldown = 0.85;
+                audio.playSplash();
+                penalizePlayer(70, v.facing * 105, (p.y - v.y) * 6, 0.35, '☂️ 젖은 우산 끝에 맞았습니다! (-70)');
+                spawnParticles(tipX, tipY, '#38bdf8', 9, 44);
+              }
+            }
+          } else if (v.type === 'coffee') {
+            v.x += v.vx * dt;
+            v.y += v.vy * dt;
+            if (v.x < 44 || v.x > 276) {
+              v.vx = -v.vx;
+              v.x = clamp(v.x, 44, 276);
+            }
+            if (v.y < 70 || v.y > 146) {
+              v.vy = -v.vy;
+              v.y = clamp(v.y, 70, 146);
+            }
+
+            v.spillTimer -= dt;
+            if (v.spillTimer <= 0) {
+              v.spillTimer = 3.1 + Math.random() * 0.9;
+              if (game.hazards.length < 10) {
+                game.hazards.push({
+                  type: 'coffee',
+                  x: v.x,
+                  y: v.y + 7,
+                  radius: 9,
+                  life: 5.5
+                });
+              }
+            }
+
+            if (p.invulnTimer <= 0 && v.hitCooldown <= 0 && dist(p.x, p.y, v.x, v.y) < 13) {
+              v.hitCooldown = 1.0;
+              v.speechTimer = 1.4;
+              audio.playSplash();
+              const dx = p.x - v.x || 1;
+              const dy = p.y - v.y || 1;
+              const l = Math.hypot(dx, dy);
+              p.slipTimer = 0.85;
+              p.slipVx = (dx / l) * 100;
+              p.slipVy = (dy / l) * 100;
+              penalizePlayer(90, (dx / l) * 90, (dy / l) * 90, 0.1, '☕ 아아 충돌! "어머 내 아아!!" (-90)');
+              spawnParticles(v.x, v.y, '#92400e', 11, 52);
+            }
+          } else if (v.type === 'polehugger') {
+            v.angle += dt * 2.6;
+            const bodyX = v.x + Math.cos(v.angle) * 7;
+            const bodyY = v.y + Math.sin(v.angle) * 5;
+            const d = dist(p.x, p.y, bodyX, bodyY);
+            if (d < 17 && d > 0.1) {
+              const nx = (p.x - bodyX) / d;
+              const ny = (p.y - bodyY) / d;
+              p.x = clamp(bodyX + nx * 18, FLOOR_MIN_X, FLOOR_MAX_X);
+              p.y = clamp(bodyY + ny * 18, FLOOR_MIN_Y, FLOOR_MAX_Y);
+              if (p.invulnTimer <= 0 && v.hitCooldown <= 0) {
+                v.hitCooldown = 0.95;
+                audio.playBump();
+                penalizePlayer(40, nx * 85, ny * 85, 0.2, '🕺 봉 껴안기 빌런에 튕겨났습니다! (-40)');
+                spawnParticles(bodyX, bodyY, '#fb923c', 7, 36);
+              }
+            }
+          } else if (v.type === 'preacher') {
+            v.x += v.dir * v.speed * dt;
+            if (v.x < 54 || v.x > 266) {
+              v.dir = -v.dir;
+              v.x = clamp(v.x, 54, 266);
+            }
+
+            v.shoutCooldown -= dt;
+            if (v.shoutCooldown <= 0) {
+              v.shoutActiveTimer = 0.72;
+              v.shoutCooldown = 2.9 + Math.random() * 0.8;
+              audio.playMegaphone();
+            }
+
+            if (v.shoutActiveTimer > 0) {
+              v.shoutActiveTimer -= dt;
+              const dx = p.x - v.x;
+              const dy = p.y - v.y;
+              const forwardDist = dx * v.dir;
+              if (forwardDist > 6 && forwardDist < 60 && Math.abs(dy) < forwardDist * 0.52 + 7) {
+                p.x = clamp(p.x + v.dir * 86 * dt, FLOOR_MIN_X, FLOOR_MAX_X);
+                if (p.invulnTimer <= 0 && v.hitCooldown <= 0) {
+                  v.hitCooldown = 1.1;
+                  p.confuseTimer = 0.75;
+                  penalizePlayer(80, v.dir * 95, dy * 2, 0, '📢 확성기 음파 공격! 방향 감각 혼란 (-80)');
+                  spawnParticles(p.x, p.y - 6, '#f87171', 9, 44);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function updateRivalsAndExiting(dt) {
+        for (let i = game.exitingNpcs.length - 1; i >= 0; i--) {
+          const npc = game.exitingNpcs[i];
+          const tx = npc.doorX;
+          const ty = npc.doorY;
+          const d = dist(npc.x, npc.y, tx, ty);
+          if (d < 6) {
+            game.exitingNpcs.splice(i, 1);
+          } else {
+            npc.x += ((tx - npc.x) / d) * 68 * dt;
+            npc.y += ((ty - npc.y) / d) * 68 * dt;
+            npc.animTime += dt * 8;
+          }
+        }
+
+        for (const r of game.rivals) {
+          if (r.seatedSeat) continue;
+          r.animTime += dt * 7;
+
+          if (game.state === GAME_STATE.NOTICE) {
+            r.wanderAngle += (Math.random() - 0.5) * 2.2 * dt;
+            r.x = clamp(r.x + Math.cos(r.wanderAngle) * 18 * dt, 34, 286);
+            r.y = clamp(r.y + Math.sin(r.wanderAngle) * 14 * dt, 72, 144);
+          } else if (game.state === GAME_STATE.RUSH) {
+            if (r.reactionDelay > 0) {
+              r.reactionDelay -= dt;
+              continue;
+            }
+            if (!r.targetSeat || r.targetSeat.occupied) {
+              const opens = game.seats.filter((s) => !s.isPriority && !s.occupied);
+              if (opens.length > 0) {
+                r.targetSeat = opens.sort((a, b) => dist(r.x, r.y, a.x, a.y) - dist(r.x, r.y, b.x, b.y))[0];
+              }
+            }
+            if (r.targetSeat && !r.targetSeat.occupied) {
+              const tx = r.targetSeat.x;
+              const ty = r.targetSeat.row === 'top' ? 54 : 162;
+              const d = dist(r.x, r.y, tx, ty);
+              if (d < 8) {
+                r.targetSeat.occupied = true;
+                r.targetSeat.seatedBy = 'rival';
+                r.seatedSeat = r.targetSeat;
+                r.x = r.targetSeat.x;
+                r.y = r.targetSeat.y;
+                audio.playBump();
+                showToast('😱 라이벌이 먼저 빈자리를 차지했습니다!', 1.2);
+                checkAllOpenSeatsGone();
+              } else {
+                r.x += ((tx - r.x) / d) * r.speed * dt;
+                r.y += ((ty - r.y) / d) * r.speed * dt;
+              }
+            }
+          }
+        }
+      }
+
+      function checkAllOpenSeatsGone() {
+        if (game.state !== GAME_STATE.RUSH) return;
+        const stillHasOpenOrPending = game.seats.some(
+          (s) => !s.isPriority && (!s.occupied || (s.willExit && !s.exited))
+        );
+        if (!stillHasOpenOrPending) {
+          triggerGameOver('모든 빈자리를 라이벌과 빌런에게 빼앗겼습니다...');
+        }
+      }
+
+      function updateStagePhases(dt) {
+        if (game.state === GAME_STATE.APPROACHING) {
+          game.phaseTimer -= dt;
+          game.trainSpeed = Math.max(0, game.trainSpeed - 125 * dt);
+          game.trainScrollX = (game.trainScrollX + game.trainSpeed * dt) % 64;
+          if (game.phaseTimer <= 0) {
+            const diff = getDifficulty(game.stage);
+            game.state = GAME_STATE.NOTICE;
+            game.phaseTimer = diff.noticeDur;
+            game.trainSpeed = 0;
+            showToast('👀 눈치 단계! 내릴 승객을 파악하되 너무 가까이 서지 마세요!', 2.0);
+          }
+        } else if (game.state === GAME_STATE.NOTICE) {
+          game.phaseTimer -= dt;
+          if (game.phaseTimer <= 0) {
+            game.state = GAME_STATE.RUSH;
+            game.phaseTimer = game.rushDuration;
+            audio.playArrivalChime();
+            showToast('🚪 문이 열렸습니다! 빈 일반석으로 DASH!', 1.8);
+
+            const station = getStationObj(game.stage);
+            if (station.transfer) {
+              const diff = getDifficulty(game.stage);
+              for (let i = 0; i < 2; i++) {
+                game.rivals.push({
+                  id: `transfer-${i}`,
+                  type: i === 0 ? 'ajumma' : 'student',
+                  x: i === 0 ? 32 : 288,
+                  y: i === 0 ? 60 : 156,
+                  vx: 0,
+                  vy: 0,
+                  speed: 68 * diff.rivalSpeedMult,
+                  targetSeat: null,
+                  reactionDelay: 0.4,
+                  seatedSeat: null,
+                  animTime: 0,
+                  wanderAngle: 0
+                });
+              }
+              showToast(`⚡ ${station.name} 환승역! 신규 승객이 몰려옵니다!`, 2.0);
+            }
+          }
+        } else if (game.state === GAME_STATE.RUSH) {
+          game.doorOpenProgress = Math.min(1, game.doorOpenProgress + dt * 2.5);
+          game.phaseTimer -= dt;
+
+          for (const seat of game.seats) {
+            if (seat.willExit && !seat.exited && seat.occupied) {
+              seat.exitDelay -= dt;
+              if (seat.exitDelay <= 0) {
+                seat.exited = true;
+                seat.occupied = false;
+                const nearestDoorX = seat.x < 160 ? 32 : 288;
+                const nearestDoorY = seat.row === 'top' ? 28 : 188;
+                game.exitingNpcs.push({
+                  x: seat.x,
+                  y: seat.row === 'top' ? 54 : 162,
+                  doorX: nearestDoorX,
+                  doorY: nearestDoorY,
+                  sprite: seat.occupantSprite,
+                  animTime: 0
+                });
+                spawnParticles(seat.x, seat.y, '#34d399', 8, 35);
+              }
+            }
+          }
+
+          if (game.phaseTimer <= 3.0 && game.phaseTimer > 0) {
+            const secInt = Math.ceil(game.phaseTimer);
+            if (secInt < game.warnBeepLast) {
+              game.warnBeepLast = secInt;
+              audio.playDoorWarning();
+            }
+          }
+
+          if (game.phaseTimer <= 0) {
+            game.doorOpenProgress = 0;
+            triggerGameOver('출입문이 닫혔습니다... 다음 역까지 서서 가세요!');
+          }
+        }
+      }
+
+      function updateEffects(dt) {
+        if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+        if (game.toastTimer > 0) {
+          game.toastTimer -= dt;
+          if (game.toastTimer <= 0) ui.stageToast.classList.remove('show');
+        }
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const pt = game.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) game.particles.splice(i, 1);
+        }
+        for (let i = game.popups.length - 1; i >= 0; i--) {
+          const pp = game.popups[i];
+          pp.y -= 16 * dt;
+          pp.life -= dt;
+          if (pp.life <= 0) game.popups.splice(i, 1);
+        }
+        for (let i = game.afterimages.length - 1; i >= 0; i--) {
+          game.afterimages[i].life -= dt;
+          if (game.afterimages[i].life <= 0) game.afterimages.splice(i, 1);
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 9. 16-BIT PIXEL ART RENDERER (320 x 216 Logical Canvas)
+      // --------------------------------------------------------------------------
+      function drawSubwayCar() {
+        const inStation = game.state !== GAME_STATE.APPROACHING || game.trainSpeed < 20;
+        ctx.fillStyle = inStation ? '#1e293b' : '#090d16';
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        if (!inStation) {
+          ctx.fillStyle = '#334155';
+          for (let wx = -Math.floor(game.trainScrollX); wx < LOGICAL_W; wx += 64) {
+            ctx.fillRect(wx, 4, 24, 16);
+            ctx.fillRect(wx, LOGICAL_H - 20, 24, 16);
+          }
+        } else {
+          ctx.fillStyle = '#00a84d';
+          ctx.fillRect(0, 9, LOGICAL_W, 3);
+          ctx.fillRect(0, LOGICAL_H - 12, LOGICAL_W, 3);
+        }
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, 22, LOGICAL_W, 10);
+        ctx.fillRect(0, LOGICAL_H - 32, LOGICAL_W, 10);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(0, 30, LOGICAL_W, 2);
+        ctx.fillRect(0, LOGICAL_H - 32, LOGICAL_W, 2);
+
+        ctx.fillStyle = '#d8dee9';
+        ctx.fillRect(4, 32, LOGICAL_W - 8, LOGICAL_H - 64);
+
+        ctx.fillStyle = '#c8d1df';
+        for (let y = 52; y < 166; y += 16) {
+          for (let x = 8; x < LOGICAL_W - 8; x += 24) {
+            if (((x + y) / 8) % 2 === 0) ctx.fillRect(x, y, 12, 8);
+          }
+        }
+
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(14, 32, 36, 4);
+        ctx.fillRect(270, 32, 36, 4);
+        ctx.fillRect(14, 180, 36, 4);
+        ctx.fillRect(270, 180, 36, 4);
+
+        ctx.fillStyle = 'rgba(0, 168, 77, 0.16)';
+        ctx.fillRect(10, 105, LOGICAL_W - 20, 6);
+
+        const slideOffset = Math.round(game.doorOpenProgress * 15);
+        const doors = [
+          { x: 14, y: 21 },
+          { x: 270, y: 21 },
+          { x: 14, y: LOGICAL_H - 31 },
+          { x: 270, y: LOGICAL_H - 31 }
+        ];
+        doors.forEach((d) => {
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(d.x, d.y, 36, 10);
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(d.x - slideOffset, d.y + 1, 17, 8);
+          ctx.fillRect(d.x + 19 + slideOffset, d.y + 1, 17, 8);
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(d.x + 3 - slideOffset, d.y + 2, 11, 5);
+          ctx.fillRect(d.x + 22 + slideOffset, d.y + 2, 11, 5);
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(60, 32, 198, 20);
+        ctx.fillRect(60, 164, 198, 20);
+
+        for (const seat of game.seats) {
+          const sx = seat.x - 12;
+          const sy = seat.row === 'top' ? 33 : 165;
+          const isOpen = !seat.occupied;
+
+          if (seat.isPriority) {
+            ctx.fillStyle = '#f472b6';
+            ctx.fillRect(sx, sy, 24, 18);
+            ctx.fillStyle = '#fbcfe8';
+            ctx.fillRect(sx + 2, sy + 2, 20, 14);
+            ctx.fillStyle = '#db2777';
+            ctx.fillRect(seat.x - 2, sy + 6, 4, 4);
+            ctx.fillRect(seat.x - 1, sy + 10, 2, 1);
+          } else {
+            ctx.fillStyle = isOpen ? '#22c55e' : '#2563eb';
+            ctx.fillRect(sx, sy, 24, 18);
+            ctx.fillStyle = isOpen ? '#86efac' : '#3b82f6';
+            ctx.fillRect(sx + 2, sy + 2, 20, 14);
+
+            if (isOpen && game.state === GAME_STATE.RUSH) {
+              const bob = Math.sin(game.time * 10) * 2;
+              ctx.fillStyle = '#fef08a';
+              const ay = seat.row === 'top' ? 54 + bob : 158 - bob;
+              ctx.fillRect(seat.x - 3, ay, 6, 2);
+              ctx.fillRect(seat.x - 1, seat.row === 'top' ? ay - 2 : ay + 2, 2, 2);
+            }
+          }
+
+          if (seat.stress > 1 && seat.occupied && !seat.isPriority && !seat.seatedBy) {
+            const fy = seat.row === 'top' ? 56 : 160;
+            const radius = getDifficulty(game.stage).stressRadius;
+            ctx.save();
+            ctx.strokeStyle = seat.stress >= 50 ? 'rgba(239,68,68,0.65)' : 'rgba(245,158,11,0.5)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.arc(seat.x, fy, radius * 0.72, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawFloorHazardsAndTelegraphs() {
+        for (const h of game.hazards) {
+          const alpha = Math.min(0.85, h.life * 0.4);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          if (h.type === 'water') {
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.ellipse(h.x, h.y, h.radius, h.radius * 0.65, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(h.x - 4, h.y - 2, 5, 2);
+          } else {
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.ellipse(h.x, h.y, h.radius, h.radius * 0.65, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(h.x - 3, h.y - 1, 5, 2);
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillRect(h.x + 2, h.y - 2, 2, 2);
+          }
+          ctx.restore();
+        }
+
+        for (const v of game.villains) {
+          if (v.type === 'peddler' && v.mode === 'warn') {
+            const flash = Math.floor(game.time * 12) % 2 === 0;
+            ctx.fillStyle = flash ? 'rgba(239, 68, 68, 0.25)' : 'rgba(245, 158, 11, 0.18)';
+            ctx.fillRect(8, v.y - 12, LOGICAL_W - 16, 24);
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 9px monospace';
+            ctx.textAlign = 'center';
+            const arrows = v.dir === 1 ? '>>> 잡상인 카트 돌진! >>>' : '<<< 잡상인 카트 돌진! <<<';
+            ctx.fillText(arrows, LOGICAL_W / 2, v.y + 3);
+          } else if (v.type === 'speakerphone' && v.waveActive) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(v.x, v.y, v.waveRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          } else if (v.type === 'polehugger') {
+            ctx.save();
+            ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
+            ctx.setLineDash([3, 2]);
+            ctx.beginPath();
+            ctx.arc(v.x, v.y + 2, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          } else if (v.type === 'preacher' && v.shoutActiveTimer > 0) {
+            ctx.save();
+            const pulse = 0.25 + Math.sin(game.time * 30) * 0.1;
+            ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
+            ctx.strokeStyle = '#f87171';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(v.x + v.dir * 8, v.y - 2);
+            ctx.lineTo(v.x + v.dir * 60, v.y - 31);
+            ctx.lineTo(v.x + v.dir * 60, v.y + 27);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawSpeechBubble(x, y, text, borderColor = '#f87171') {
+        ctx.save();
+        ctx.font = 'bold 8px sans-serif';
+        const w = Math.max(24, ctx.measureText(text).width + 8);
+        const bx = clamp(Math.round(x - w / 2), 4, LOGICAL_W - w - 4);
+        const by = clamp(Math.round(y - 24), 4, LOGICAL_H - 18);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(bx, by, w, 12);
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, 11);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, bx + w / 2, by + 9);
+        ctx.restore();
+      }
+
+      function drawDepthSortedEntities() {
+        const list = [];
+
+        for (const seat of game.seats) {
+          if (!seat.occupied) continue;
+          const sy = seat.y;
+          list.push({
+            y: sy,
+            draw: () => {
+              if (seat.isManspreader) {
+                ctx.drawImage(SPRITES.villains.manspreader, Math.round(seat.x - 12), Math.round(sy - 11));
+              } else if (seat.seatedBy === 'player') {
+                ctx.drawImage(SPRITES.player.sit, Math.round(seat.x - 9), Math.round(sy - 9));
+              } else if (seat.seatedBy === 'snatcher') {
+                ctx.drawImage(SPRITES.villains.snatcher, Math.round(seat.x - 10), Math.round(sy - 11));
+              } else if (seat.seatedBy === 'rival') {
+                const rv = game.rivals.find((r) => r.seatedSeat === seat);
+                const sp = rv ? SPRITES.rivals[rv.type].sit : SPRITES.passengers[0].sit;
+                ctx.drawImage(sp, Math.round(seat.x - 9), Math.round(sy - 9));
+              } else if (seat.occupantSprite) {
+                const jitter =
+                  seat.tellType === 'foot' && game.state === GAME_STATE.NOTICE
+                    ? Math.sin(game.time * 24) * 1
+                    : 0;
+                ctx.drawImage(seat.occupantSprite.sit, Math.round(seat.x - 9 + jitter), Math.round(sy - 9));
+
+                if (game.state === GAME_STATE.NOTICE && seat.tellType) {
+                  const diff = getDifficulty(game.stage);
+                  const elapsed = diff.noticeDur - game.phaseTimer;
+                  if (elapsed >= seat.tellStart) {
+                    const nearOpen = game.phaseTimer < 1.15;
+                    const icon = nearOpen
+                      ? '!'
+                      : seat.tellType === 'phone'
+                      ? '📱'
+                      : seat.tellType === 'bag'
+                      ? '🎒'
+                      : seat.tellType === 'look'
+                      ? '👀'
+                      : '👟';
+                    drawSpeechBubble(seat.x, sy - 2, icon, nearOpen ? '#facc15' : '#38bdf8');
+                  }
+                }
+              }
+
+              if (seat.stress > 1 && !seat.seatedBy) {
+                const bw = 20;
+                const bx = Math.round(seat.x - bw / 2);
+                const by = Math.round(sy - 16);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(bx - 1, by - 1, bw + 2, 5);
+                const pulseRed = seat.stress >= 50 && Math.floor(game.time * 14) % 2 === 0;
+                ctx.fillStyle = seat.stress >= 50 ? (pulseRed ? '#ef4444' : '#f97316') : '#facc15';
+                ctx.fillRect(bx, by, Math.round((bw * seat.stress) / 100), 3);
+
+                ctx.font = 'bold 8px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = seat.stress >= 50 ? '#ef4444' : '#38bdf8';
+                ctx.fillText(seat.stress >= 50 ? '💢' : ';', seat.x + 12, by + 3);
+              }
+
+              if (seat.stressSpeechTimer > 0 && seat.stressSpeech) {
+                drawSpeechBubble(seat.x, sy - 4, seat.stressSpeech, '#ef4444');
+              }
+            }
+          });
+        }
+
+        for (const npc of game.exitingNpcs) {
+          list.push({
+            y: npc.y,
+            draw: () => {
+              const sp = Math.floor(npc.animTime) % 2 === 0 ? npc.sprite.walk1 : npc.sprite.walk2;
+              ctx.drawImage(sp, Math.round(npc.x - 9), Math.round(npc.y - 16));
+            }
+          });
+        }
+
+        for (const r of game.rivals) {
+          if (r.seatedSeat) continue;
+          list.push({
+            y: r.y,
+            draw: () => {
+              const set = SPRITES.rivals[r.type];
+              const sp = Math.floor(r.animTime) % 2 === 0 ? set.walk1 : set.walk2;
+              ctx.drawImage(sp, Math.round(r.x - 9), Math.round(r.y - 16));
+            }
+          });
+        }
+
+        for (const v of game.villains) {
+          if (v.type === 'manspreader' || v.seatedSeat) continue;
+          if (v.type === 'peddler' && v.mode !== 'charge') continue;
+
+          list.push({
+            y: v.y,
+            draw: () => {
+              const sp = SPRITES.villains[v.type];
+              if (!sp) return;
+
+              ctx.save();
+              let drawX = v.x;
+              let drawY = v.y;
+
+              if (v.type === 'polehugger') {
+                drawX = v.x + Math.cos(v.angle) * 6;
+                drawY = v.y + Math.sin(v.angle) * 4;
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(Math.round(v.x - 1), 32, 3, 152);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(Math.round(v.x), 32, 1, 152);
+              }
+
+              const flip =
+                (v.type === 'backpacker' && v.facing < 0) ||
+                (v.type === 'umbrella' && v.facing < 0) ||
+                (v.type === 'peddler' && v.dir < 0) ||
+                (v.type === 'preacher' && v.dir < 0);
+
+              if (flip) {
+                ctx.translate(Math.round(drawX), Math.round(drawY - 16));
+                ctx.scale(-1, 1);
+                ctx.drawImage(sp, Math.round(-sp.width / 2), 0);
+              } else {
+                ctx.drawImage(sp, Math.round(drawX - sp.width / 2), Math.round(drawY - 16));
+              }
+              ctx.restore();
+
+              if (v.type === 'snatcher') {
+                ctx.font = 'bold 9px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#facc15';
+                ctx.fillText('⚡', v.x, v.y - 17 + Math.sin(game.time * 14) * 1.5);
+              } else if (v.type === 'speakerphone') {
+                ctx.font = 'bold 8px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('((♪))', v.x, v.y - 17);
+              } else if (v.type === 'umbrella' && v.swingActiveTimer > 0) {
+                ctx.save();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(v.x, v.y - 4, 17, v.facing > 0 ? -0.9 : Math.PI - 0.9, v.facing > 0 ? 0.9 : Math.PI + 0.9);
+                ctx.stroke();
+                ctx.restore();
+              } else if (v.type === 'coffee' && v.speechTimer > 0) {
+                drawSpeechBubble(v.x, v.y - 2, '어머 내 아아!!', '#f59e0b');
+              } else if (v.type === 'preacher' && v.shoutActiveTimer > 0) {
+                drawSpeechBubble(v.x, v.y - 2, '여러분!! 들으세요!!', '#ef4444');
+              } else if (v.type === 'doorblocker' && v.speechTimer > 0) {
+                drawSpeechBubble(v.x, v.y - 2, '...', '#94a3b8');
+              }
+            }
+          });
+        }
+
+        const p = game.player;
+        if (p && !p.seatedSeat) {
+          list.push({
+            y: p.y,
+            draw: () => {
+              for (const af of game.afterimages) {
+                ctx.save();
+                ctx.globalAlpha = af.life * 2.5;
+                ctx.drawImage(SPRITES.player.dash, Math.round(af.x - 9), Math.round(af.y - 16));
+                ctx.restore();
+              }
+
+              ctx.save();
+              ctx.strokeStyle = p.confuseTimer > 0 ? '#f87171' : p.slipTimer > 0 ? '#38bdf8' : '#22c55e';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.ellipse(p.x, p.y + 4, 7, 3.5, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+
+              const blink = p.invulnTimer > 0 && Math.floor(game.time * 20) % 2 === 0;
+              if (!blink) {
+                let sp = SPRITES.player.idle;
+                if (p.stunTimer > 0) sp = SPRITES.player.stun;
+                else if (p.dashTimer > 0) sp = SPRITES.player.dash;
+                else if (Math.hypot(p.vx, p.vy) > 4) {
+                  sp = Math.floor(p.animTime) % 2 === 0 ? SPRITES.player.walk1 : SPRITES.player.walk2;
+                }
+                ctx.drawImage(sp, Math.round(p.x - 9), Math.round(p.y - 16));
+              }
+
+              if (p.stunTimer > 0) {
+                drawSpeechBubble(p.x, p.y - 2, '💫 기절', '#f87171');
+              } else if (p.confuseTimer > 0) {
+                drawSpeechBubble(p.x, p.y - 2, '❓ 혼란', '#fbbf24');
+              } else if (p.slipTimer > 0) {
+                drawSpeechBubble(p.x, p.y - 2, '💦 미끄덩', '#38bdf8');
+              } else {
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(Math.round(p.x - 2), Math.round(p.y - 21), 5, 2);
+                ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - 19), 3, 1);
+              }
+            }
+          });
+        }
+
+        list.sort((a, b) => a.y - b.y);
+        for (const item of list) item.draw();
+      }
+
+      function drawParticlesAndPopups() {
+        for (const pt of game.particles) {
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+        }
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'center';
+        for (const pp of game.popups) {
+          ctx.save();
+          ctx.globalAlpha = clamp(pp.life / pp.maxLife, 0, 1);
+          ctx.fillStyle = '#090d16';
+          ctx.fillText(pp.text, Math.round(pp.x) + 1, Math.round(pp.y) + 1);
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.text, Math.round(pp.x), Math.round(pp.y));
+          ctx.restore();
+        }
+      }
+
+      function renderFrame() {
+        ctx.save();
+        if (game.shakeTimer > 0) {
+          const sx = (Math.random() - 0.5) * game.shakeMag * 2;
+          const sy = (Math.random() - 0.5) * game.shakeMag * 2;
+          ctx.translate(Math.round(sx), Math.round(sy));
+        }
+
+        drawSubwayCar();
+        drawFloorHazardsAndTelegraphs();
+        drawDepthSortedEntities();
+        drawParticlesAndPopups();
+        ctx.restore();
+      }
+
+      // --------------------------------------------------------------------------
+      // 10. HUD & MODAL UI CONTROLLERS
+      // --------------------------------------------------------------------------
+      function updateServerStatusUI() {
+        if (!ui.serverStatusPill) return;
+        if (CloudBackend.online) {
+          ui.serverStatusPill.textContent = '🌐 온라인';
+          ui.serverStatusPill.className = 'server-pill online';
+          ui.serverStatusPill.title = CloudBackend.statusMessage;
+        } else {
+          ui.serverStatusPill.textContent = '🔌 오프라인';
+          ui.serverStatusPill.className = 'server-pill offline';
+          ui.serverStatusPill.title = CloudBackend.statusMessage;
+        }
+        if (game.rankingOpen) renderRankingList();
+      }
+
+      function refreshAccountProfileUI() {
+        const user = AccountManager.currentUser;
+        if (!user) return;
+        SPRITES.player = AvatarEngine.buildPlayerSprites(user.avatar);
+        game.highScore = user.bestScore || 0;
+
+        ui.hudUserId.textContent = user.isGuest ? '게스트 승객' : `@${user.id}`;
+        ui.hudUserGrade.textContent = user.bestGrade || '-';
+        ui.hudUserStats.textContent = `최고 ${user.bestScore || 0}점 · 최고 ST.${user.bestStage || 1}`;
+        ui.titleBestScore.textContent = `${user.bestScore || 0}`;
+        AvatarEngine.drawThumbnail(ui.hudAvatarCanvas, user.avatar, 'idle');
+      }
+
+      function updateHUD() {
+        const station = getStationObj(game.stage);
+        const diff = getDifficulty(game.stage);
+        const comboMult = Math.min(3.0, 1 + Math.max(0, game.combo - 1) * 0.25);
+
+        ui.hudStage.textContent = `ST.${game.stage} ${station.name}`;
+        ui.hudCrowd.textContent = diff.crowd;
+        ui.hudCrowd.className = diff.crowdClass;
+        ui.hudScore.textContent = `${game.score}`;
+        ui.hudCombo.textContent = `x${comboMult.toFixed(2)}`;
+
+        const phaseLabel =
+          game.state === GAME_STATE.APPROACHING
+            ? '역 진입'
+            : game.state === GAME_STATE.NOTICE
+            ? '눈치 보기'
+            : game.state === GAME_STATE.RUSH
+            ? '자리 쟁탈!'
+            : game.state === GAME_STATE.CLEAR
+            ? '착석 완료'
+            : game.state === GAME_STATE.GAME_OVER
+            ? '종료'
+            : '대기';
+        ui.hudPhaseBadge.textContent = phaseLabel;
+        ui.hudTimer.textContent = `${Math.max(0, game.phaseTimer).toFixed(1)}s`;
+
+        if (game.player) {
+          const dashRatio = 1 - game.player.dashCooldown / game.player.dashCooldownMax;
+          ui.hudDashFill.style.width = `${Math.round(clamp(dashRatio, 0, 1) * 100)}%`;
+          ui.hudDashFill.style.background = dashRatio >= 1 ? '#22c55e' : '#38bdf8';
+          ui.hudDashText.textContent = dashRatio >= 1 ? 'READY' : `${game.player.dashCooldown.toFixed(1)}s`;
+        }
+
+        const riskPct = Math.round(clamp(game.maxStressNow, 0, 100));
+        ui.hudRiskText.textContent = `${riskPct}%`;
+        ui.hudRiskText.className = `font-arcade ${riskPct >= 50 ? 'txt-crimson' : riskPct > 0 ? 'txt-amber' : 'txt-emerald'}`;
+        ui.hudRiskFill.style.width = `${riskPct}%`;
+        ui.hudRiskFill.style.background = riskPct >= 50 ? '#ef4444' : riskPct > 0 ? '#f59e0b' : '#22c55e';
+      }
+
+      // Auth Modal Controls
+      function setAuthMessage(msg, type = '') {
+        ui.authMsg.textContent = msg;
+        ui.authMsg.className = 'auth-msg ' + type;
+      }
+
+      function switchAuthTab(mode) {
+        audio.playClick();
+        setAuthMessage('');
+        const isLogin = mode === 'login';
+        ui.tabLogin.classList.toggle('active', isLogin);
+        ui.tabSignup.classList.toggle('active', !isLogin);
+        ui.loginForm.classList.toggle('hidden', !isLogin);
+        ui.signupForm.classList.toggle('hidden', isLogin);
+      }
+
+      function openAuthModal(mode = 'login') {
+        game.authOpen = true;
+        switchAuthTab(mode);
+        ui.authOverlay.classList.remove('hidden');
+      }
+
+      function closeAuthModal() {
+        game.authOpen = false;
+        ui.authOverlay.classList.add('hidden');
+      }
+
+      // Avatar Studio Modal Controls
+      let draftAvatar = createDefaultAvatar();
+      let draftPose = 'idle';
+
+      function renderAvatarOptionsUI() {
+        ui.avatarOptionsPane.innerHTML = '';
+
+        const addChipGroup = (title, key, list) => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<div class="opt-group-title">${title}</div>`;
+          const row = document.createElement('div');
+          row.className = 'chip-wrap';
+          list.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-chip' + (draftAvatar[key] === item.id ? ' active' : '');
+            btn.textContent = item.label;
+            btn.addEventListener('click', () => {
+              audio.playClick();
+              draftAvatar[key] = item.id;
+              renderAvatarOptionsUI();
+              renderAvatarPreview();
+            });
+            row.appendChild(btn);
+          });
+          wrap.appendChild(row);
+          ui.avatarOptionsPane.appendChild(wrap);
+        };
+
+        const addColorGroup = (title, key, colors) => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<div class="opt-group-title">${title}</div>`;
+          const row = document.createElement('div');
+          row.className = 'chip-wrap';
+          colors.forEach((hex) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'swatch-btn' + (draftAvatar[key] === hex ? ' active' : '');
+            btn.style.background = hex;
+            btn.addEventListener('click', () => {
+              audio.playClick();
+              draftAvatar[key] = hex;
+              renderAvatarOptionsUI();
+              renderAvatarPreview();
+            });
+            row.appendChild(btn);
+          });
+          wrap.appendChild(row);
+          ui.avatarOptionsPane.appendChild(wrap);
+        };
+
+        addChipGroup('체형 / 성별 스타일', 'body', AVATAR_OPTIONS.body);
+        addColorGroup('피부톤', 'skin', AVATAR_OPTIONS.skin);
+        addChipGroup('헤어스타일', 'hairStyle', AVATAR_OPTIONS.hairStyle);
+        addColorGroup('머리카락 색상', 'hairColor', AVATAR_OPTIONS.hairColor);
+        addChipGroup('의상 스타일', 'outfit', AVATAR_OPTIONS.outfit);
+        addColorGroup('상의 색상', 'topColor', AVATAR_OPTIONS.topColor);
+        addColorGroup('하의 색상', 'bottomColor', AVATAR_OPTIONS.bottomColor);
+        addChipGroup('악세서리', 'accessory', AVATAR_OPTIONS.accessory);
+      }
+
+      function renderAvatarPreview() {
+        const pose =
+          draftPose === 'walk'
+            ? Math.floor(game.time * 5) % 2 === 0
+              ? 'walk1'
+              : 'walk2'
+            : draftPose;
+        AvatarEngine.drawThumbnail(ui.avatarPreviewCanvas, draftAvatar, pose);
+      }
+
+      function openAvatarModal() {
+        audio.playClick();
+        game.pausedBeforeModal = game.paused;
+        game.avatarOpen = true;
+        if (game.state !== GAME_STATE.TITLE && game.state !== GAME_STATE.GAME_OVER) game.paused = true;
+        draftAvatar = Object.assign(
+          createDefaultAvatar(),
+          AccountManager.currentUser ? AccountManager.currentUser.avatar : {}
+        );
+        renderAvatarOptionsUI();
+        renderAvatarPreview();
+        ui.avatarOverlay.classList.remove('hidden');
+      }
+
+      function closeAvatarModal() {
+        game.avatarOpen = false;
+        ui.avatarOverlay.classList.add('hidden');
+        game.paused = game.pausedBeforeModal;
+      }
+
+      // Online Ranking Modal
+      function renderRankingList() {
+        const list = AccountManager.getRankingList();
+        ui.rankingList.innerHTML = '';
+
+        if (CloudBackend.online) {
+          ui.rankingModeText.innerHTML = '<span class="txt-emerald">🌐 실시간 온라인 서버 동기화 중</span>';
+        } else {
+          ui.rankingModeText.innerHTML = `<span class="txt-amber">🔌 ${CloudBackend.statusMessage}</span>`;
+        }
+        ui.rankingCountText.textContent = `${list.length}명 참여`;
+
+        if (list.length === 0) {
+          ui.rankingList.innerHTML = `
+            <div style="text-align:center; padding:24px 10px; color:#94a3b8; font-size:12.5px;">
+              아직 등록된 승객이 없습니다.<br/>회원가입 후 기록을 남겨 첫 1위에 도전해 보세요!
+            </div>
+          `;
+          return;
+        }
+
+        const curId =
+          AccountManager.currentUser && !AccountManager.currentUser.isGuest
+            ? AccountManager.currentUser.id.toLowerCase()
+            : '';
+
+        list.forEach((acct, idx) => {
+          const rank = idx + 1;
+          const isMe = (acct.id || '').toLowerCase() === curId;
+          const row = document.createElement('div');
+          row.className = 'ranking-row' + (isMe ? ' is-me' : '');
+
+          const rankEl = document.createElement('div');
+          rankEl.className =
+            'rank-num font-arcade ' + (rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '');
+          rankEl.textContent = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+
+          const avWrap = document.createElement('div');
+          avWrap.className = 'mini-avatar-badge';
+          const avCanvas = document.createElement('canvas');
+          avCanvas.width = 24;
+          avCanvas.height = 24;
+          AvatarEngine.drawThumbnail(avCanvas, acct.avatar || createDefaultAvatar(), 'idle');
+          avWrap.appendChild(avCanvas);
+
+          const info = document.createElement('div');
+          info.style.minWidth = '0';
+          info.innerHTML = `
+            <div style="font-size:13px; font-weight:800; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              @${acct.id || '승객'}${isMe ? ' <span class="txt-emerald" style="font-size:10px;">(나)</span>' : ''}
+            </div>
+            <div style="font-size:11px; color:#94a3b8;">
+              최고 <strong class="txt-emerald">ST.${acct.bestStage || 1}</strong> · 등급 <strong class="txt-sky">${acct.bestGrade || '-'}</strong>
+            </div>
+          `;
+
+          const scoreEl = document.createElement('div');
+          scoreEl.className = 'font-arcade txt-amber';
+          scoreEl.style.fontSize = '14px';
+          scoreEl.textContent = `${acct.bestScore || 0}점`;
+
+          row.appendChild(rankEl);
+          row.appendChild(avWrap);
+          row.appendChild(info);
+          row.appendChild(scoreEl);
+          ui.rankingList.appendChild(row);
+        });
+      }
+
+      function openRankingModal() {
+        audio.playClick();
+        game.pausedBeforeModal = game.paused;
+        game.rankingOpen = true;
+        if (game.state !== GAME_STATE.TITLE && game.state !== GAME_STATE.GAME_OVER) game.paused = true;
+        renderRankingList();
+        ui.rankingOverlay.classList.remove('hidden');
+      }
+
+      function closeRankingModal() {
+        game.rankingOpen = false;
+        ui.rankingOverlay.classList.add('hidden');
+        game.paused = game.pausedBeforeModal;
+      }
+
+      // 10-Villain Codex Modal
+      function populateVillainCodex() {
+        ui.codexGrid.innerHTML = '';
+        VILLAIN_CATALOG.forEach((v) => {
+          const item = document.createElement('div');
+          item.className = 'codex-item' + (v.isNew ? ' is-new' : '');
+
+          const spBox = document.createElement('div');
+          spBox.className = 'codex-sprite-box';
+          const sc = document.createElement('canvas');
+          sc.width = 32;
+          sc.height = 32;
+          const sg = sc.getContext('2d');
+          sg.imageSmoothingEnabled = false;
+          const sp = SPRITES.villains[v.id];
+          if (sp) {
+            sg.drawImage(sp, Math.round((32 - sp.width) / 2), Math.round((32 - sp.height) / 2));
+          }
+          spBox.appendChild(sc);
+
+          const body = document.createElement('div');
+          body.innerHTML = `
+            <div style="font-size:13px; font-weight:900; color:#ffffff;">
+              ${v.name}${v.isNew ? '<span class="new-badge">NEW</span>' : ''}
+            </div>
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+              <span class="tier-badge">${v.tier}</span>
+              <span class="tier-badge" style="color:#fbbf24;">ST.${v.minStage}+ 출현</span>
+            </div>
+            <p style="margin:5px 0 4px; font-size:11.5px; color:#cbd5e1; line-height:1.4;">${v.desc}</p>
+            <div style="font-size:11px; color:#34d399; font-weight:700;">💡 대처: ${v.tip}</div>
+          `;
+
+          item.appendChild(spBox);
+          item.appendChild(body);
+          ui.codexGrid.appendChild(item);
+        });
+      }
+
+      function openCodexModal() {
+        audio.playClick();
+        game.pausedBeforeModal = game.paused;
+        game.codexOpen = true;
+        if (game.state !== GAME_STATE.TITLE && game.state !== GAME_STATE.GAME_OVER) game.paused = true;
+        ui.codexOverlay.classList.remove('hidden');
+      }
+
+      function closeCodexModal() {
+        game.codexOpen = false;
+        ui.codexOverlay.classList.add('hidden');
+        game.paused = game.pausedBeforeModal;
+      }
+
+      function togglePause() {
+        if (game.state === GAME_STATE.TITLE || game.state === GAME_STATE.GAME_OVER || game.state === GAME_STATE.CLEAR) return;
+        game.paused = !game.paused;
+        ui.pauseOverlay.classList.toggle('hidden', !game.paused);
+      }
+
+      // --------------------------------------------------------------------------
+      // 11. INPUT & EVENT BINDINGS
+      // --------------------------------------------------------------------------
+      function bindEvents() {
+        window.addEventListener('keydown', (e) => {
+          if (game.authOpen || game.avatarOpen || game.rankingOpen || game.codexOpen) {
+            if (e.key === 'Escape') {
+              if (game.codexOpen) closeCodexModal();
+              else if (game.rankingOpen) closeRankingModal();
+              else if (game.avatarOpen) closeAvatarModal();
+            }
+            return;
+          }
+
+          const k = e.key.toLowerCase();
+          if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+
+          if (k === 'arrowup' || k === 'w') keys.up = true;
+          if (k === 'arrowdown' || k === 's') keys.down = true;
+          if (k === 'arrowleft' || k === 'a') keys.left = true;
+          if (k === 'arrowright' || k === 'd') keys.right = true;
+
+          if (k === ' ' || k === 'shift') {
+            if (game.state === GAME_STATE.TITLE) startNewGame();
+            else if (game.state === GAME_STATE.CLEAR) {
+              ui.clearOverlay.classList.add('hidden');
+              setupStage(game.stage + 1);
+            } else if (game.state === GAME_STATE.GAME_OVER) startNewGame();
+            else if (!game.paused) triggerDash();
+          }
+          if (k === 'p') togglePause();
+          if (k === 'm') {
+            audio.muted = !audio.muted;
+            ui.btnMute.textContent = audio.muted ? '🔇 소리 OFF' : '🔊 소리 ON';
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          const k = e.key.toLowerCase();
+          if (k === 'arrowup' || k === 'w') keys.up = false;
+          if (k === 'arrowdown' || k === 's') keys.down = false;
+          if (k === 'arrowleft' || k === 'a') keys.left = false;
+          if (k === 'arrowright' || k === 'd') keys.right = false;
+        });
+
+        document.querySelectorAll('.dpad-btn').forEach((btn) => {
+          const dir = btn.dataset.dir;
+          const setDir = (on) => {
+            keys[dir] = on;
+            btn.classList.toggle('active', on);
+          };
+          btn.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.ensureContext(); setDir(true); });
+          btn.addEventListener('pointerup', () => setDir(false));
+          btn.addEventListener('pointerleave', () => setDir(false));
+          btn.addEventListener('pointercancel', () => setDir(false));
+        });
+
+        ui.btnTouchDash.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          audio.ensureContext();
+          triggerDash();
+        });
+
+        ui.btnStart.addEventListener('click', startNewGame);
+        ui.btnRetry.addEventListener('click', startNewGame);
+        ui.btnNextStage.addEventListener('click', () => {
+          audio.playClick();
+          ui.clearOverlay.classList.add('hidden');
+          setupStage(game.stage + 1);
+        });
+        ui.btnPause.addEventListener('click', togglePause);
+        ui.btnResume.addEventListener('click', togglePause);
+        ui.btnRestartFromPause.addEventListener('click', startNewGame);
+        ui.btnMute.addEventListener('click', () => {
+          audio.muted = !audio.muted;
+          ui.btnMute.textContent = audio.muted ? '🔇 소리 OFF' : '🔊 소리 ON';
+        });
+
+        ui.btnProfileAvatar.addEventListener('click', openAvatarModal);
+        ui.btnCloseAvatar.addEventListener('click', closeAvatarModal);
+        ui.btnRandomAvatar.addEventListener('click', () => {
+          audio.playClick();
+          draftAvatar = createRandomAvatar();
+          renderAvatarOptionsUI();
+          renderAvatarPreview();
+        });
+        ui.btnSaveAvatar.addEventListener('click', () => {
+          audio.playSeatFanfare();
+          AccountManager.saveAvatar(draftAvatar);
+          refreshAccountProfileUI();
+          closeAvatarModal();
+        });
+        document.querySelectorAll('.pose-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            audio.playClick();
+            draftPose = btn.dataset.pose;
+            document.querySelectorAll('.pose-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            renderAvatarPreview();
+          });
+        });
+
+        ui.btnProfileRanking.addEventListener('click', openRankingModal);
+        ui.btnRankTitle.addEventListener('click', openRankingModal);
+        ui.btnRankGameOver.addEventListener('click', openRankingModal);
+        ui.btnAuthRanking.addEventListener('click', openRankingModal);
+        ui.btnCloseRanking.addEventListener('click', closeRankingModal);
+        ui.btnCloseRankingBottom.addEventListener('click', closeRankingModal);
+
+        ui.btnProfileCodex.addEventListener('click', openCodexModal);
+        ui.btnCodexTitle.addEventListener('click', openCodexModal);
+        ui.btnCodexGameOver.addEventListener('click', openCodexModal);
+        ui.btnCloseCodex.addEventListener('click', closeCodexModal);
+        ui.btnCloseCodexBottom.addEventListener('click', closeCodexModal);
+
+        ui.btnSwitchAccount.addEventListener('click', () => {
+          audio.playClick();
+          openAuthModal('login');
+        });
+        ui.btnLogout.addEventListener('click', async () => {
+          audio.playClick();
+          await AccountManager.logout();
+          game.state = GAME_STATE.TITLE;
+          game.paused = false;
+          ui.pauseOverlay.classList.add('hidden');
+          ui.clearOverlay.classList.add('hidden');
+          ui.gameOverOverlay.classList.add('hidden');
+          ui.titleOverlay.classList.remove('hidden');
+          openAuthModal('login');
+          setAuthMessage('로그아웃되었습니다. 다시 로그인해 주세요.', 'ok');
+        });
+
+        ui.tabLogin.addEventListener('click', () => switchAuthTab('login'));
+        ui.tabSignup.addEventListener('click', () => switchAuthTab('signup'));
+
+        ui.btnGuestPlay.addEventListener('click', () => {
+          audio.ensureContext();
+          audio.playClick();
+          AccountManager.enterGuest();
+          closeAuthModal();
+          refreshAccountProfileUI();
+        });
+
+        ui.btnCheckDup.addEventListener('click', async () => {
+          audio.playClick();
+          const val = ui.signupId.value.trim();
+          if (!AccountManager.isValidId(val)) {
+            setAuthMessage('아이디는 공백·슬래시·점 없이 2~12자로 입력해 주세요.', 'error');
+            return;
+          }
+          ui.btnCheckDup.disabled = true;
+          ui.btnCheckDup.textContent = '확인 중...';
+          try {
+            const exists = await AccountManager.hasId(val);
+            setAuthMessage(
+              exists ? '이미 사용 중인 아이디입니다.' : `'${val}' 아이디는 사용 가능합니다!`,
+              exists ? 'error' : 'ok'
+            );
+          } finally {
+            ui.btnCheckDup.disabled = false;
+            ui.btnCheckDup.textContent = '중복 확인';
+          }
+        });
+
+        ui.loginForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          audio.ensureContext();
+          ui.btnLoginSubmit.disabled = true;
+          ui.btnLoginSubmit.textContent = '⏳ 승차권 확인 중...';
+          try {
+            const res = await AccountManager.login(
+              ui.loginId.value,
+              ui.loginPw.value,
+              ui.chkAutoLogin.checked
+            );
+            if (!res.ok) {
+              audio.playPenaltyBuzz();
+              setAuthMessage(res.msg, 'error');
+              return;
+            }
+            audio.playSeatFanfare();
+            setAuthMessage('');
+            closeAuthModal();
+            refreshAccountProfileUI();
+            game.state = GAME_STATE.TITLE;
+            ui.gameOverOverlay.classList.add('hidden');
+            ui.titleOverlay.classList.remove('hidden');
+          } finally {
+            ui.btnLoginSubmit.disabled = false;
+            ui.btnLoginSubmit.textContent = '🚇 승차권 태그하고 입장 (로그인)';
+          }
+        });
+
+        ui.signupForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          audio.ensureContext();
+          if (ui.signupPw.value !== ui.signupPw2.value) {
+            audio.playPenaltyBuzz();
+            setAuthMessage('비밀번호 확인이 일치하지 않습니다.', 'error');
+            return;
+          }
+          ui.btnSignupSubmit.disabled = true;
+          ui.btnSignupSubmit.textContent = '⏳ 계정 생성 중...';
+          try {
+            const res = await AccountManager.register(ui.signupId.value, ui.signupPw.value);
+            if (!res.ok) {
+              audio.playPenaltyBuzz();
+              setAuthMessage(res.msg, 'error');
+              return;
+            }
+            audio.playSeatFanfare();
+            setAuthMessage('');
+            closeAuthModal();
+            refreshAccountProfileUI();
+            game.state = GAME_STATE.TITLE;
+            ui.titleOverlay.classList.remove('hidden');
+            openAvatarModal();
+          } finally {
+            ui.btnSignupSubmit.disabled = false;
+            ui.btnSignupSubmit.textContent = '🎫 계정 생성 & 아바타 꾸미기 →';
+          }
+        });
+      }
+
+      // --------------------------------------------------------------------------
+      // 12. MAIN ANIMATION LOOP & BOOTSTRAP
+      // --------------------------------------------------------------------------
+      let lastTime = 0;
+
+      function gameLoop(timestamp) {
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+        lastTime = timestamp;
+        game.time += dt;
+
+        if (game.avatarOpen && draftPose === 'walk') {
+          renderAvatarPreview();
+        }
+
+        if (!game.paused && !game.authOpen && !game.avatarOpen && !game.rankingOpen && !game.codexOpen) {
+          if (
+            game.state === GAME_STATE.APPROACHING ||
+            game.state === GAME_STATE.NOTICE ||
+            game.state === GAME_STATE.RUSH
+          ) {
+            updateStagePhases(dt);
+            updatePlayer(dt);
+            updatePersonalSpaceRisk(dt);
+            updateHazards(dt);
+            updateVillains(dt);
+            updateRivalsAndExiting(dt);
+            updateHUD();
+          } else if (game.state === GAME_STATE.TITLE) {
+            game.trainScrollX = (game.trainScrollX + 120 * dt) % 64;
+          }
+          updateEffects(dt);
+        }
+
+        renderFrame();
+        requestAnimationFrame(gameLoop);
+      }
+
+      async function startApp() {
+        buildAllSprites();
+        populateVillainCodex();
+
+        game.player = createPlayer();
+        const preview = buildStageEntities(1);
+        game.seats = preview.seats;
+        game.rivals = preview.rivals;
+        game.villains = preview.villains;
+
+        CloudBackend.onRankingUpdated = () => {
+          if (game.rankingOpen) renderRankingList();
+        };
+
+        bindEvents();
+        updateHUD();
+        requestAnimationFrame(gameLoop);
+
+        await CloudBackend.init();
+        const restored = await AccountManager.restoreSession();
+        if (restored) {
+          refreshAccountProfileUI();
+        } else {
+          openAuthModal('login');
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        startApp();
+      } else {
+        window.onload = startApp;
+      }
+    })();
+  </script>
+</body>
+</html>
